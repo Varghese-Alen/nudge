@@ -46,3 +46,22 @@ The inside of the chip is up to 10 °C hotter than the spot shown. The new charg
 * The air inside is treated as still, and the board as one material.
 
 Pictures: `../thermal/results`.
+
+## A phone on a handlebar stand
+
+A normal phone in the same sun, air and wind as Nudge. Simulated, not measured. Hottest part of the battery, limit 60 °C.
+
+| | Slow traffic, 45 °C air | Riding, 42 °C air |
+|---|---|---|
+| Phone, map on: low, usual, high guess | 68, 74, 81 °C | 58, 63, 68 °C |
+| Same phone, screen dimmed | 68 °C | |
+| Same phone, switched off | 65 °C | |
+| Nudge, light | 57 to 59 °C | 51 to 52 °C |
+
+- In the model the phone passes 60 °C after about 5 minutes in slow traffic, starting at 35 °C.
+- A real phone dims or switches off to protect itself, so it may never get this hot.
+- The wind values were made for the smaller Nudge, which is kind to the phone.
+- The nearest real measurement: [64 °C after 15 minutes](https://ic.kaist.ac.kr/publications/papers/kang2019fire.pdf) on the outside of a phone on a car dashboard in the sun, not its battery. The model gives 69 to 79 °C for the front of a phone in the same place, with air from 35 to 50 °C, so it probably reads a bit high. No measurement on a handlebar was found.
+- [Apple](https://support.apple.com/en-us/118431) and [Samsung](https://www.samsung.com/us/support/answer/ANS10002887/) make phones for air up to 35 °C.
+
+Made by `hardware/thermal/phone_model.py`, results in `results/phone.json`.

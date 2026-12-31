@@ -119,6 +119,18 @@ def handlebar(theme):
     C.aim(c, a + V((-400, -190, 400)), a + V((4, 14, 2)))
 
 
+def warning(theme):
+    """the heat warning on the handlebar, closer"""
+    B = C.bicycle('48252F')
+    C.nudge_on_bar(B, STL, SCR, '23-hot')
+    C.set_pose_bike(B, 0)
+    catcher()
+    a = C.BAR + V((0, C.SIDE, 0))
+    studio(theme, 3, a)
+    c = C.camera(70)
+    C.aim(c, a + V((-300, -100, 330)), a + V((2, 4, 0)))
+
+
 def holder(theme):
     """from the front: the holder and its strap on the handlebar"""
     B = C.bicycle('48252F')

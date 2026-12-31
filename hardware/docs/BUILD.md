@@ -34,7 +34,7 @@ Before you connect a battery:
 4. Without the screen: check that its connector gets 4.8 to 5.1 V on pads 6 and 7 and 0 V on 8 to 10. A wrong wire destroys the screen.
 5. Then check the screen, the lights, the dial and charging.
 
-The firmware in this project is written for the test kit on the desk. It still has to be adapted to this board.
+The software for this board is written (version 1.2) but has never run on one. Steps: [UPDATE.md](../../docs/UPDATE.md).
 
 ## 4. Put it together
 1. Fill the small groove on top of the dial with red paint (acrylic, a fine brush). Wipe the rim clean and let it dry.

@@ -4,8 +4,8 @@
 #include "screens.h"
 
 const uint32_t LOST_MS = 5000, MAP_MS = 15000, ROAD_MS = 4000, LAMP_MS = 1500;
-const uint32_t HOLD_OFF = 1400, HOLD_LONG = 3000, HOLD_PAIR = 10000, PAIR_MS = 120000;
-const uint8_t SOFTWARE[2] = {1, 1}, STATUS = 11;
+const uint32_t HOLD_OFF = 1400, HOLD_LONG = 3000, HOLD_PAIR = 10000, HOLD_UPDATE = 20000, PAIR_MS = 120000;
+const uint8_t SOFTWARE[2] = {1, 2}, STATUS = 11;
 // Too warm: the battery's limit is 60 C and the chip's own thermometer can be 5 C wrong, so the warning comes at 50 C.
 // In the sun the battery is 3 to 6 C warmer than the chip, so at 54 C it is close to its limit.
 const int HOT_ON = 50, HOT_OFF = 45, HOT_MAX = 54;
@@ -31,6 +31,7 @@ struct Device {
   bool longHold = false, wipe = false, keep = false, renamed = false;  // the last three are for nudge.ino to act on
   uint32_t pairAt = 0;
   uint8_t hot = 0;           // 1 hot, 2 too hot
+  int tooHot = HOT_MAX;      // the real board measures the battery itself and sets its own limit
   uint32_t hotAt = 0;        // when the warning was last shown
   char code[7] = "", name[NAME + 1] = "Nudge", firstName[NAME + 1] = "Nudge";
   bool haveNav = false, haveMap = false, haveTrip = false, haveRoad = false;
@@ -79,7 +80,7 @@ struct Device {
   // The temperature inside, in whole degrees C. The warning shows for 8 s, and again every 10 minutes while it stays hot, or every 2 when too hot.
   void heat(int c, uint32_t t) {
     if (hot ? c <= HOT_OFF : c < HOT_ON) { hot = 0; return; }
-    const uint8_t now = c >= HOT_MAX || (hot == 2 && c > HOT_MAX - 3) ? 2 : 1;
+    const uint8_t now = c >= tooHot || (hot == 2 && c > tooHot - 3) ? 2 : 1;
     if (now > hot || t - hotAt >= (now == 2 ? HOT_SOON : HOT_AGAIN)) hotAt = t;
     hot = now;
   }

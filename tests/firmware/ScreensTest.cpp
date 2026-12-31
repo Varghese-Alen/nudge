@@ -326,6 +326,7 @@ int main() {
     w.turnOff(); CHECK(same(w, 844000, [&] {}));                                                                          // off: nothing
     w.off = false; w.startPairing(844000); CHECK(same(w, 844000, [&] { drawBoard(p, "Pairing", w.name); }));
     w.heat(-20, 0); CHECK(!w.hot);
+    w.tooHot = 55; w.heat(54, 0); CHECK(w.hot == 1); w.heat(55, 0); CHECK(w.hot == 2); w.heat(53, 0); CHECK(w.hot == 2); w.heat(52, 0); CHECK(w.hot == 1); w.heat(45, 0);  // the real board
     uint8_t fake[sizeof call]; memcpy(fake, call, sizeof call); fake[3] = AL_HOT; Alert t; CHECK(!readAlert(fake, sizeof fake, t));
   }
   // everything at once, in any order: nothing may clash
@@ -369,5 +370,7 @@ int main() {
   frame("54-light-low", [&] { drawTurn(p, n); drawLamp(p, 1, 304); });
   frame("55-light-high", [&] { drawMap(p, m, g, n); drawLamp(p, 2, 264); });
   frame("56-light-off", [&] { drawTurn(p, n); drawLamp(p, 0, 304); });
+  frame("66-red-mark", [&] { drawBoard(p, "Red mark up", "Press"); });
+  frame("67-update", [&] { drawBoard(p, "USB", "Update"); });
   printf("%d checks passed\n", checks);
 }

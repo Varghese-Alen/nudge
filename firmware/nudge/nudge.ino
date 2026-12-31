@@ -1,19 +1,19 @@
-// Nudge desk test, stage 1. Seeed XIAO nRF52840 + Adafruit 4694 (Sharp 2.7 inch, 400 x 240).
-// Wiring: 3V3-VIN, GND-GND, D8-CLK, D10-DI, D7-CS. Optional buttons to GND stand in for the dial:
-// D1 press (hold to turn off), D2 turn right, D3 turn left. Optional light on D6: a small LED with a 1 k resistor to GND.
+// The software of Nudge, for two kinds of hardware:
+//  - the desk test, stage 1: Seeed XIAO nRF52840 + Adafruit 4694 (Sharp 2.7 inch, 400 x 240). See desk.h.
+//    Wiring: 3V3-VIN, GND-GND, D8-CLK, D10-DI, D7-CS. Optional buttons to GND stand in for the dial:
+//    D1 press (hold to turn off), D2 turn right, D3 turn left. Optional light on D6: a small LED with a 1 k resistor to GND.
+//  - the real Nudge board, rev A. See board.h and docs/UPDATE.md.
 // Board package "Seeed nRF52 Boards" (not the mbed one). Library: Adafruit GFX.
 #include <Adafruit_TinyUSB.h>
-#include <Adafruit_SPIFlash.h>
 #include <bluefruit.h>
 #include <Adafruit_LittleFS.h>
 #include <InternalFileSystem.h>
 #include "panel.h"
 #include "device.h"
 
-const uint8_t PIN_CS = D7, PIN_PRESS = D1, PIN_RIGHT = D2, PIN_LEFT = D3, PIN_LIGHT = D6;
 const uint32_t TICK_MS = 950;  // TICK_MS also keeps the panel's VCOM flipping
 
-Panel panel(PIN_CS);
+extern Panel panel;
 BLEService service("6e750001-6e75-4d67-a1b2-6e7564676531");
 BLECharacteristic inbox("6e750002-6e75-4d67-a1b2-6e7564676531", BLEWrite | BLEWriteWithoutResponse, 64);
 BLECharacteristic status("6e750003-6e75-4d67-a1b2-6e7564676531", BLERead | BLENotify, STATUS);
@@ -40,16 +40,12 @@ void onWrite(uint16_t, BLECharacteristic *, uint8_t *data, uint16_t len) {
   xQueueSend(queue, &m, 0);
 }
 volatile bool pressed = false;
-volatile int8_t turned = 0;
 void wake() {
   Msg m = {};
   BaseType_t woke = pdFALSE;
   xQueueSendFromISR(queue, &m, &woke);
   portYIELD_FROM_ISR(woke);
 }
-void onPress() { pressed = true; wake(); }
-void onRight() { turned = 1; wake(); }
-void onLeft() { turned = -1; wake(); }
 
 // ---------- kept when the battery is empty ----------
 bool load(const char *name, void *to, uint16_t n) {
@@ -71,6 +67,13 @@ void save(const char *name, const void *from, uint16_t n) {
   f.close();
   if (ok && !big) InternalFS.rename(to, name);
 }
+
+#ifdef NUDGE_BOARD_A
+#include "board.h"
+#else
+#include "desk.h"
+#endif
+Panel panel(PIN_CS);
 
 // ---------- one phone only ----------
 // The Bluetooth library lets anybody pair at any time. Nudge allows it only after the 10 second hold, and only with the code.
@@ -146,22 +149,9 @@ void onPaired(uint16_t handle, uint8_t result) {
   nudgeLoop();
 }
 
-void sleepFlashChip() {
-  Adafruit_FlashTransport_QSPI flash;
-  flash.begin();
-  flash.runCommand(0xB9);  // deep power-down
-  delayMicroseconds(5);
-  flash.end();
-  pinMode(PIN_QSPI_CS, OUTPUT);
-  digitalWrite(PIN_QSPI_CS, HIGH);
-}
-
 void setup() {
   queue = xQueueCreate(6, sizeof(Msg));
-  const uint8_t leds[] = {LED_RED, LED_GREEN, LED_BLUE};
-  for (uint8_t led : leds) { pinMode(led, OUTPUT); digitalWrite(led, HIGH); }  // HIGH = off
-  pinMode(VBAT_ENABLE, OUTPUT);
-  digitalWrite(VBAT_ENABLE, LOW);  // Seeed: leaving it high can overload the battery sense pin while charging
+  hardwareBegin();
   panel.begin();
 
   Bluefruit.configPrphBandwidth(BANDWIDTH_HIGH);  // room for a 64 byte message
@@ -169,7 +159,6 @@ void setup() {
   Bluefruit.begin(1, 0);
   Bluefruit.setTxPower(0);
   sd_power_dcdc_mode_set(NRF_POWER_DCDC_ENABLE);
-  sleepFlashChip();
   InternalFS.begin();
   Settings s;
   if (load("settings", &s, sizeof s) && s.count >= 1 && s.count <= 5) device.setSettings(s);
@@ -200,16 +189,10 @@ void setup() {
 
   Bluefruit.Advertising.setInterval(160, 1636);  // 100 ms for the first 30 s, then about 1 s
   Bluefruit.Advertising.setFastTimeout(30);
-  setRadio();
-
-  pinMode(PIN_LIGHT, OUTPUT);
   digitalWrite(PIN_LIGHT, LOW);
-  pinMode(PIN_PRESS, INPUT_PULLUP);
-  pinMode(PIN_RIGHT, INPUT_PULLUP);
-  pinMode(PIN_LEFT, INPUT_PULLUP);
-  attachInterrupt(digitalPinToInterrupt(PIN_PRESS), onPress, FALLING);
-  attachInterrupt(digitalPinToInterrupt(PIN_RIGHT), onRight, FALLING);
-  attachInterrupt(digitalPinToInterrupt(PIN_LEFT), onLeft, FALLING);
+  pinMode(PIN_LIGHT, OUTPUT);
+  dialBegin();
+  setRadio();
   render();
 }
 
@@ -272,10 +255,12 @@ void render() {
   static bool resting = false;  // off and already drawn: only the panel's VCOM is flipped
   if (!device.off || device.longHold || !resting) device.draw(panel, millis(), secure);
   resting = device.off && !device.longHold;
+  if (resting && !(device.settings.flags & 1 && device.pictureCrc)) { screenPower(false); return; }  // nothing to show
+  screenPower(true);
   panel.show();
 }
 
-// The desk test has one light instead of the 12 around the dial. It blinks while pairing.
+// The light blinks while pairing.
 void show() {
   tellPhone();  // first: a phone that connects now must read that Nudge is pairing
   setRadio();
@@ -283,39 +268,35 @@ void show() {
   render();
 }
 
-// A short press, a hold of 1.4 s to turn off, or a hold of 10 s to pair a phone.
+// A short press, a hold of 1.4 s to turn off, a hold of 10 s to pair a phone,
+// and on the real board, with USB in, a hold of 20 s for new software.
 void readPress() {
   const uint32_t t = millis();
   if (t - buttonAt < 250) return;
   uint32_t shown = 0;
-  while (!digitalRead(PIN_PRESS)) {
+  while (held()) {
     const bool off = device.off, longHold = device.longHold, pair = device.hold(millis() - t, millis());
     if (pair || off != device.off || longHold != device.longHold || millis() - shown >= TICK_MS) { show(); shown = millis(); }
     if (pair) {
-      while (!digitalRead(PIN_PRESS)) { delay(100); show(); }
+      while (held()) {
+        holding(millis() - t);
+        if (millis() - shown >= 500) { show(); shown = millis(); }
+        if (millis() - t >= HOLD_UPDATE && canUpdate()) startUpdate();
+      }
+      letGoLights();
       buttonAt = millis();
       return;
     }
-    delay(10);
+    holding(millis() - t);
   }
   device.letGo(millis() - t, millis());
+  letGoLights();
   buttonAt = millis();
-}
-
-// Once a minute. The chip measures itself, in quarters of a degree, and has hardly any warmth of its own.
-void readHeat() {
-  static uint32_t at = 0;
-  static bool first = true;
-  if (!first && millis() - at < 60000) return;
-  int32_t quarters;
-  if (sd_temp_get(&quarters) != NRF_SUCCESS) return;
-  first = false; at = millis();
-  device.heat(quarters / 4, at);
 }
 
 void loop() {
   Msg m;
-  if (xQueueReceive(queue, &m, pdMS_TO_TICKS(device.pairing ? 500 : TICK_MS)) == pdTRUE && m.len) {  // the chip sleeps while it waits
+  if (nextMessage(m, device.pairing ? 500 : TICK_MS) && m.len) {
     const Settings before = device.settings;
     device.receive(m.data, m.len, millis());
     if (memcmp(&before, &device.settings, sizeof before)) save("settings", &device.settings, sizeof before);
@@ -326,10 +307,6 @@ void loop() {
     pictureReady = false;
   }
   if (pressed) { readPress(); pressed = false; }
-  if (turned) {
-    if (millis() - buttonAt > 250) { device.turn(turned); buttonAt = millis(); }
-    turned = 0;
-  }
   if (device.keep) { device.keep = false; if (Bluefruit.connected()) adopt(Bluefruit.connHandle()); }
   if (device.renamed) {
     device.renamed = false;

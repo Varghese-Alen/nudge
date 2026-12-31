@@ -295,6 +295,132 @@
    "change": {
     "holder": "round"
    }
+  },
+  "light2_riding": {
+   "look": "light2",
+   "weather": "riding",
+   "change": {
+    "holder": "round"
+   },
+   "swap": [
+    [
+     [
+      -21.5,
+      32,
+      1.75,
+      21.5,
+      84,
+      2.0
+     ],
+     "air",
+     "sheet"
+    ]
+   ]
+  },
+  "light2_weak_riding": {
+   "look": "light2_weak",
+   "weather": "riding",
+   "change": {
+    "holder": "round"
+   },
+   "swap": [
+    [
+     [
+      -21.5,
+      32,
+      1.75,
+      21.5,
+      84,
+      2.0
+     ],
+     "air",
+     "sheet"
+    ]
+   ]
+  },
+  "light2_weak_traffic": {
+   "look": "light2_weak",
+   "weather": "traffic",
+   "change": {
+    "holder": "round"
+   },
+   "swap": [
+    [
+     [
+      -21.5,
+      32,
+      1.75,
+      21.5,
+      84,
+      2.0
+     ],
+     "air",
+     "sheet"
+    ]
+   ]
+  },
+  "dark2_riding": {
+   "look": "dark2",
+   "weather": "riding",
+   "change": {
+    "holder": "round"
+   },
+   "swap": [
+    [
+     [
+      -21.5,
+      32,
+      1.75,
+      21.5,
+      84,
+      2.0
+     ],
+     "air",
+     "sheet"
+    ]
+   ]
+  },
+  "dark2_weak_riding": {
+   "look": "dark2_weak",
+   "weather": "riding",
+   "change": {
+    "holder": "round"
+   },
+   "swap": [
+    [
+     [
+      -21.5,
+      32,
+      1.75,
+      21.5,
+      84,
+      2.0
+     ],
+     "air",
+     "sheet"
+    ]
+   ]
+  },
+  "dark2_weak_traffic": {
+   "look": "dark2_weak",
+   "weather": "traffic",
+   "change": {
+    "holder": "round"
+   },
+   "swap": [
+    [
+     [
+      -21.5,
+      32,
+      1.75,
+      21.5,
+      84,
+      2.0
+     ],
+     "air",
+     "sheet"
+    ]
+   ]
   }
  }
 }

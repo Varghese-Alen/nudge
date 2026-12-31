@@ -18,7 +18,7 @@ A small screen for your handlebar that shows the next turn while your phone stay
 | Screen | 2.7 inch memory display, 400 × 240, one colour, always on |
 | Control | one dial: turn, press, hold |
 | Light | twelve small lights around the dial |
-| Battery | 1000 mAh, about 2000 hours of riding with the light off, calculated from data sheets |
+| Battery | 1000 mAh, about 1800 hours of riding with the light off, calculated from data sheets |
 | Rain | designed for IP65 and IP67, not certified. Only a test lab can do that |
 | Phone | Android and iPhone, over Bluetooth |
 
@@ -77,7 +77,7 @@ So take Nudge with you when you park. It shows "Hot" when it gets too warm. More
 |---|---|
 | Parts fit together with no overlaps | Print the case |
 | Circuit board: no errors in the KiCad design checks | Make a board |
-| Device software and Android app build and pass their tests | Change the device software from the desk test kit to this board |
+| Device software and Android app build and pass their tests | Try the device software on a real board |
 | iPhone app is written | Build it on a Mac |
 | Heat, solved in two ways | Rain test, ride test, real battery time |
 
@@ -101,7 +101,7 @@ So take Nudge with you when you park. It shows "Hot" when it gets too warm. More
 | `hardware/cad/stl` | print files in millimetres |
 | `hardware/pcb` | KiCad board, factory files, parts list |
 | `hardware/thermal` | heat check and results |
-| `firmware/nudge` | software for the device |
+| `firmware` | software for the device, [how to update it](docs/UPDATE.md) |
 | `android`, `ios` | the phone apps |
 | `routes` | signs on the map: animals, no entry, broken roads. How to add one is at the top of the file |
 | `docs` | desk test, [how Nudge looks](docs/DESIGN.md), [Bluetooth messages](docs/PROTOCOL.md), [ideas for later](docs/IDEAS.md) |

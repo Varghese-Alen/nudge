@@ -124,30 +124,30 @@ From data sheets, seen from the battery at 3.7 V. "E" = my estimate, not a data 
 | Turning the screen's voltage once a second | 0 | 1 uA E | in the line above |
 | Screen and 5 V converter | 0.01 uA | 26 uA | 70 uA |
 | Switch | 0 | 0.5 uA | 0.5 uA |
-| Dial sensor | 3.4 uA (looks every 100 ms) | 3.4 uA | 13 uA (every 20 ms) |
+| Dial sensor, woken and read by the module | 20 uA E (every 400 ms) | 30 uA E (every 250 ms) | 65 uA E (every 120 ms) |
 | Charger, on the battery | 1.5 uA | 1.5 uA | 1.5 uA |
 | Reading the battery's heat sensor every 30 s | 0 | 1 uA E | 1 uA E |
-| **Together** | **about 8 uA** | **about 50 uA** | **about 0.45 mA** |
-| **From 1000 mAh (900 used)** | 13 years on paper | about 2 years on paper | about 2000 hours |
+| **Together** | **about 25 uA** | **about 80 uA** | **about 0.5 mA** |
+| **From 1000 mAh (900 used)** | 4 years on paper | about 15 months on paper | about 1800 hours |
 
-On paper: the battery itself loses a few percent a month and its protection circuit uses a little too (not in its data sheet), so expect about a year parked, not two. The front light at full power takes 20 to 30 mA, so about 30 to 45 hours. A dial light takes 2 mA.
+On paper: the battery itself loses a few percent a month and its protection circuit uses a little too (not in its data sheet), so expect less than a year parked. The front light at full power takes 20 to 30 mA, so about 30 to 45 hours. A dial light takes 2 mA.
 
 The 3.3 V pin may give 25 mA to other parts. The most this board can take is about 6 mA: dial sensor 2.3, its two resistors 0.7, one dial light 3. Good.
 
-## What the firmware must change
+## What the firmware does on this board
 
-The desk test (XIAO nRF52840) does not run here as it is.
+Written in software 1.2 (`firmware/nudge/board.h`, `dial.h`, `charger.h`), compiled, tested on a computer, never run on a board. How to put it on: `docs/UPDATE.md`.
 
 1. **First start: write REGOUT0 = 3.3 V** in UICR (value 5), then reset. From the factory it is 1.8 V, too low for the screen, the sensor pull-ups and the lights. Do this before SCREEN_ON.
 2. Leave REG0 DC/DC off (no coil on DCCH). REG1 DC/DC stays on: its parts are inside the module.
 3. New pin numbers, table above. Clock source: 32.768 kHz crystal.
 4. Keep SCREEN_ON, DISP, SCS, SCLK and SI low at start. Then: SCREEN_ON high, wait 10 ms, clear the screen's memory, DISP high. To switch off: DISP low, signals low, SCREEN_ON low.
-5. Dial: a new driver for the TMAG5273A1 at address 0x35, range 80 mT, in "wake up and sleep" mode. Angle from X and Y; pressed = stronger field (about 43 mT, 52 mT pressed). Learn the rest value; do not use a fixed number. It replaces the three test buttons.
-6. Wait for the dial with the pin's SENSE (port event), not with `attachInterrupt`: that costs 17 uA instead of 2.
+5. Dial: TMAG5273A1 at address 0x35, range 80 mT. Its results cannot be read while it sleeps by itself, so the module wakes it, lets it measure once and sends it back to sleep. Angle from X and Y; pressed = stronger field (about 43 mT, 52 mT pressed). Learn the rest value; do not use a fixed number. It replaces the three test buttons.
+6. The module looks at the dial every 40 ms just after it moved, every 120 ms while riding, 250 ms while parked and 400 ms while off. DIAL_INT and CHG_INT are not used yet. Waking by DIAL_INT could save most of that current later (then use the pin's SENSE, not `attachInterrupt`).
 7. Dial lights: one at a time as in the table, high drive pins. Front light: PWM on P0.27. Off at start.
-8. Battery level: ask the charger (register 0x30, bits 12 to 1, 1.99 mV per step). VDDH / 5 is only right while USB is out, with USB in it shows SYS. No VBAT_ENABLE.
-9. Charging and battery heat: a new driver for the charger, see below. Remove everything about the XIAO's own flash chip and lights.
-10. Use the watchdog. There is no reset button and the battery is soldered.
+8. Battery level, not in the software yet: ask the charger (register 0x30, bits 12 to 1, 1.99 mV per step). VDDH / 5 is only right while USB is out, with USB in it shows SYS. No VBAT_ENABLE.
+9. Charging and battery heat: see below.
+10. The watchdog starts Nudge again after 8 s without a sign of life. There is no reset button and the battery is soldered.
 11. The screen's voltage must still be turned by software about once a second (R14 fitted). Fitting R15 instead of R14 (never both, that is a short of the 5 V) lets a pin do it.
 
 ### Charger rules (BQ25628E, I2C 0x6A)
@@ -223,7 +223,7 @@ KiCad 10.0.9: schematic check 0 errors and 0 warnings. Board check 0 errors, 0 o
 
 - Nothing here was measured. Currents, antenna range, heat and light are from data sheets or calculation.
 - **Charger, first test:** use a lab supply with a 0.6 A limit and no battery. Check SYS (about 3.7 V) and that CE is at REGN. Then test with the battery: current, end voltage, and the stops at 0, 15, 35 and 45 °C with a resistor in place of the sensor. Do not leave the first charges alone.
-- The software for the charger is not written. Without it Nudge does not charge.
+- The software for the charger is written but has never met a real charger. Without it Nudge does not charge.
 - Below 15 °C the battery allows 200 mA. 176 mA is set, so it stays below even if the chip is 10 % off.
 - The charger switches at 1.5 MHz. Its effect on the Bluetooth range and on the dial sensor must be tested while charging.
 - Register 0x17: TI's table and its start value disagree about bit 1, so change only the two bits named.

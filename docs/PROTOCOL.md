@@ -171,7 +171,7 @@ With Speed on the dial, type 4 is also sent about once a second.
 | 2 | 1 | Light, as in type 11 |
 | 3 | 4 | CRC-32 of the lock screen picture Nudge has, 0 if none |
 | 7 | 1 | 1 while a new phone can pair, otherwise 0 |
-| 8 | 2 | Version of the software on Nudge, for example 1 and 1 |
+| 8 | 2 | Version of the software on Nudge, for example 1 and 2 |
 | 10 | 1 | 0 normal, 1 hot, 2 too hot. Software 1.0 does not send this byte |
 
 ## Rules on the device
@@ -187,6 +187,6 @@ With Speed on the dial, type 4 is also sent about once a second.
 7. Off: Bluetooth and light are off and the lock screen stays on the display. Only a press of the dial turns Nudge on, so the phone cannot.
 8. A light set by hand goes back to auto when the ride stops or Nudge is turned off. Auto is low when it is dark, otherwise off.
 9. Settings, the picture, the name and the owner are kept when the battery is empty.
-10. Holding the dial: 1.4 seconds turns Nudge off. Still holding, at 3 seconds it says "Keep holding", and at 10 seconds pairing starts. Letting go in between leaves it off.
-11. Once a minute Nudge measures its own temperature. From 50 °C it shows "Hot" for 8 seconds, and again every 10 minutes until it is 45 °C or
-    less. From 54 °C it says "Too hot", every 2 minutes. A close turn still comes first. Nothing is shown while Nudge is off.
+10. Holding the dial: 1.4 seconds turns Nudge off. Still holding, at 3 seconds it says "Keep holding", and at 10 seconds pairing starts. Letting go in between leaves it off. On the real board, with USB in, holding on to 20 seconds starts an [update](UPDATE.md).
+11. The desk test measures its chip once a minute, the real board measures the battery every 30 seconds. From 50 °C it shows "Hot" for 8 seconds, and again every 10 minutes until it is 45 °C or
+    less. From 54 °C (55 °C on the real board) it says "Too hot", every 2 minutes. A close turn still comes first. Nothing is shown while Nudge is off.

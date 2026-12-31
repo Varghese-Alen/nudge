@@ -38,6 +38,8 @@ for f in sorted(glob.glob(glob.escape(raw) + '/*-*.png')):
     bg = to_lin(np.array(BG[n.split('-')[-1]])/255.)
     al = a[..., 3:]
     al = np.clip((al - .012)/(1 - .012), 0, 1)              # the shadow ends cleanly, the page colour stays exact
+    if n.startswith('warning'):                             # nothing below the bicycle to throw a shadow on
+        al = np.clip((al - .35)/.65, 0, 1)
     if n.split('-')[0] not in ('handlebar', 'holder'):         # shadows are gone before the picture ends
         e = np.minimum(np.minimum(np.arange(w), np.arange(w)[::-1])[None, :]/(w*.2), np.minimum(np.arange(h), np.arange(h)[::-1])[:, None]/(h*.14))
         e = np.clip(e, 0, 1)[..., None]

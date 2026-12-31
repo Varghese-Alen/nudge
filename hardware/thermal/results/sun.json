@@ -3154,5 +3154,77 @@
    2.175858,
    2.17587063138597
   ]
+ },
+ "light2_riding": {
+  "battery": 50.5,
+  "battery_middle": 50.0,
+  "screen": 53.2,
+  "module": 47.4,
+  "loops": 3,
+  "last_step": 0.0012702593378932647,
+  "watts": [
+   2.1758579999999994,
+   2.175857572023674
+  ]
+ },
+ "light2_weak_riding": {
+  "battery": 51.7,
+  "battery_middle": 51.2,
+  "screen": 55.0,
+  "module": 48.2,
+  "loops": 3,
+  "last_step": 0.0011335275596877636,
+  "watts": [
+   2.6558475,
+   2.6558467840201683
+  ]
+ },
+ "light2_weak_traffic": {
+  "battery": 58.6,
+  "battery_middle": 58.0,
+  "screen": 62.4,
+  "module": 54.2,
+  "loops": 3,
+  "last_step": 0.0014528556555362115,
+  "watts": [
+   2.6558475,
+   2.6558464989509183
+  ]
+ },
+ "dark2_riding": {
+  "battery": 52.2,
+  "battery_middle": 51.8,
+  "screen": 54.8,
+  "module": 50.2,
+  "loops": 3,
+  "last_step": 0.0009182945996926151,
+  "watts": [
+   3.3372054999999996,
+   3.337204496402565
+  ]
+ },
+ "dark2_weak_riding": {
+  "battery": 53.4,
+  "battery_middle": 52.8,
+  "screen": 56.5,
+  "module": 51.0,
+  "loops": 3,
+  "last_step": 0.000805627219065741,
+  "watts": [
+   3.811895,
+   3.8118941758985017
+  ]
+ },
+ "dark2_weak_traffic": {
+  "battery": 61.1,
+  "battery_middle": 60.4,
+  "screen": 64.8,
+  "module": 58.2,
+  "loops": 3,
+  "last_step": 0.003061113668394455,
+  "watts": [
+   3.811895,
+   3.8119008823305967
+  ]
  }
 }
