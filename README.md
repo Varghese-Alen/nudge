@@ -2,24 +2,26 @@
 
 A small screen for your handlebar that shows the next turn while your phone stays in your pocket.
 
+**[Project page](https://varghese-alen.github.io/#/project/nudge) · [User manual](https://varghese-alen.github.io/nudge/) · [Build guide](hardware/docs/BUILD.md) · [Download](https://github.com/Varghese-Alen/nudge/archive/refs/heads/main.zip)**
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="media/pictures/hero-dark.webp">
   <img src="media/pictures/hero-light.webp" alt="Nudge, a slim upright device with a cream front, a black screen with a right turn arrow and a round dial below">
 </picture>
 
-**Status: designed and simulated, first build is next.** Do not ride with it until you have built and tested it.
+**Status: designed and simulated, first build is next.** The weight and battery life are calculated.
 
 ## At a glance
 
 | | |
 |---|---|
 | Size | 50 × 95 × 12.5 mm |
-| Weight | 65 g without wires, tape and screws, calculated |
+| Weight | 65 g without wires, tape and screws |
 | Screen | 2.7 inch memory display, 400 × 240, one colour, always on |
 | Control | one dial: turn, press, hold |
 | Light | twelve small lights around the dial |
-| Battery | 1000 mAh, about 1800 hours of riding with the light off, calculated from data sheets |
-| Rain | designed for IP65 and IP67, not certified. Only a test lab can do that |
+| Battery | 1000 mAh, about 1800 hours of riding with the light off |
+| Rain | designed for IP65 and IP67. A test lab has to certify that |
 | Phone | Android and iPhone, over Bluetooth |
 
 ## How it works
@@ -64,7 +66,7 @@ The back and sides are one piece. A glass window is taped on all the way round. 
   <img src="media/pictures/heat-light.webp" alt="Heat map of Nudge parked in the sun: plain black, dark, and light, with a scale in degrees">
 </picture>
 
-| Simulated, not measured | Before | Now |
+| Simulated | Before | Now |
 |---|---|---|
 | Charger, hottest spot, 25 °C room | 84 °C at 200 mA | 39 °C at 440 mA, with a new charger |
 | Battery, parked in full sun at 42 °C | 73 °C, plain black | 59 to 62 °C, light. The limit is 60 °C |
