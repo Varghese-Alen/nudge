@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Nudge phone settings</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceded,#0c0d0e);--ink:light-dark(#111213,#eeefef);--mute:light-dark(#55595d,#a6aaad);--line:light-dark(#d3d5d7,#303436);--card:light-dark(#fff,#1b1d1f);--edge:light-dark(#8b9094,#6b7074);--onink:light-dark(#fff,#111213)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,"Segoe UI",Arial,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:40px 24px 72px}
+.top{max-width:60ch;margin-bottom:28px}h1{font-size:clamp(30px,5vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:28px;line-height:1.2;letter-spacing:-.01em;margin:0 0 8px}h3{font-size:18px;line-height:1.3;margin:14px 0 4px}p{margin:0 0 12px}
+.try{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,390px);gap:48px;align-items:start}
+#stage{position:sticky;top:16px;border-radius:28px;padding:28px 24px 20px;background:var(--room);color:var(--roomink)}
+#body{position:relative;width:min(270px,100%);aspect-ratio:50/95;margin:0 auto 18px}
+#body svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#metal{filter:brightness(var(--metal))}
+#screen{position:absolute;left:9.6%;top:8.21%;width:70.56%;height:61.9%}
+#dial{position:absolute;left:31%;top:74.6%;width:38%;aspect-ratio:1;border-radius:50%;background:none;border:0;padding:0;min-height:0;cursor:grab;touch-action:pan-y}
+#knob{transition:transform .18s}
+#stage label,#stage p{font-size:15px;margin:0}#stage button:not(#dial){color:inherit;border-color:currentColor}
+#stage button[aria-pressed=true]{background:var(--roomink);color:var(--roombtn)!important}
+.row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:currentColor}
+button{font:500 16px/1.15 Inter,Arial,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--edge);background:transparent;color:inherit;border-radius:14px;cursor:pointer}
+:focus-visible{outline:3px solid #d0202c!important;outline-offset:2px}
+#phone{border:9px solid #111213;outline:1px solid var(--edge);border-radius:46px;background:var(--bg);padding:20px 16px 26px;min-height:690px}
+.bar{display:flex;align-items:center;min-height:44px;margin-bottom:2px}.bar button{border:0;padding:0 8px 0 0}
+#phone h2{margin:0 0 16px 4px;outline:0}
+.card{background:var(--card);border-radius:16px;margin:0 0 8px;overflow:hidden}.card>*+*{border-top:1px solid var(--line)}
+.item{display:flex;align-items:center;gap:6px;min-height:52px;padding:4px 14px;width:100%;text-align:left}.item>span:first-child{flex:1}.item em{font-style:normal;color:var(--mute);white-space:nowrap}
+button.item{border:0;border-radius:0;font-weight:500}.card>button.item+button.item{border-top:1px solid var(--line)}.item:focus-visible{outline-offset:-4px}
+.sq{width:44px;padding:0;border:0;font-size:20px}.sq:disabled{opacity:.25;cursor:default}
+.cap{font-size:15px;color:var(--mute);margin:0 4px 18px}.head{font-size:15px;font-weight:600;margin:18px 4px 6px}
+.seg{display:flex;gap:4px;padding:6px}.seg button{flex:1;border:0;padding:0 6px;border-radius:11px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--onink)}
+.sw{position:relative;flex:none;width:50px;height:30px;border-radius:15px;background:var(--edge)}.sw:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}[aria-checked=true] .sw{background:light-dark(#111213,#eeefef)}[aria-checked=true] .sw:after{left:23px;background:light-dark(#fff,#111213)}
+.lev{padding:10px 14px 2px}.lev div{display:flex;justify-content:space-between;gap:10px}.lev em{font-style:normal;color:var(--mute)}
+input[type=time]{font:inherit;color:inherit;background:transparent;border:1px solid var(--edge);border-radius:10px;min-height:44px;padding:0 8px}
+.ideas{margin-top:64px;border-top:1px solid var(--line);padding-top:32px}.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:24px}
+.four canvas{width:100%;max-width:200px;display:block;background:#000;border:1px solid var(--edge);border-radius:20px;padding:4px}.four p{font-size:16px;margin:0 0 6px}.mute{color:var(--mute);font-size:15px!important}
+@media(max-width:820px){main{padding:24px 16px 56px}.try{grid-template-columns:minmax(0,1fr);gap:16px}.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
+#stage{z-index:2;top:8px;padding:14px;border-radius:22px;display:grid;grid-template-columns:128px minmax(0,1fr);gap:0 14px;align-items:center}#body{margin:0;width:128px}#phone{border-width:0;outline:0;border-radius:0;padding:0;min-height:0}#stage button:not(#dial){padding:0 10px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){#knob,.sw:after{transition:none}}
+</style></head><body><main>
+<div class="top"><h1>Make Nudge yours</h1><p>A preview of the settings in the phone app. Change something and watch Nudge change. Nothing here is in the real app yet.</p><p>The ride is a real one: Thiruvalla to Kozhencherry (689 641) on the TK Road.</p></div>
+<div class="try">
+<div id="stage"><div id="body">
+<svg viewBox="-1.5 -4.2 50 95" aria-hidden="true"><defs><linearGradient id="al" x1="0" x2="1"><stop offset="0" stop-color="#8f9396"/><stop offset=".12" stop-color="#d5d7d9"/><stop offset=".88" stop-color="#c3c6c8"/><stop offset="1" stop-color="#808487"/></linearGradient><linearGradient id="kn" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#dfe1e2"/><stop offset="1" stop-color="#a4a8ab"/></linearGradient><linearGradient id="dish" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#74797c"/><stop offset="1" stop-color="#eceeef"/></linearGradient></defs><g id="metal">
+<rect x="-1.5" y="-4.2" width="50" height="95" rx="8" fill="url(#al)"/><g id="front"><rect x="-.5" y="-3.2" width="48" height="93" rx="7" fill="#ebecec"/></g><rect x="2.6" y="2.9" width="41.8" height="60.2" rx=".8" fill="#060605"/><g fill="#060605"><circle cx="23.50" cy="65.80" r=".95"/><circle cx="28.70" cy="67.19" r=".95"/><circle cx="32.51" cy="71.00" r=".95"/><circle cx="33.90" cy="76.20" r=".95"/><circle cx="32.51" cy="81.40" r=".95"/><circle cx="28.70" cy="85.21" r=".95"/><circle cx="23.50" cy="86.60" r=".95"/><circle cx="18.30" cy="85.21" r=".95"/><circle cx="14.49" cy="81.40" r=".95"/><circle cx="13.10" cy="76.20" r=".95"/><circle cx="14.49" cy="71.00" r=".95"/><circle cx="18.30" cy="67.19" r=".95"/></g><g id="dots" fill="#dfe2d8"></g>
+<circle cx="23.5" cy="76.2" r="7.95" fill="#000"/><g id="knob" style="transform-origin:23.5px 76.2px"><path id="rim" fill="url(#kn)"/><circle cx="23.5" cy="74.3" r="3.7" fill="url(#dish)"/><rect x="23.1" y="69.3" width=".8" height="1.5" rx=".3" fill="#d0202c"/></g></g></svg>
+<canvas id="screen" width="240" height="400" role="img" aria-label="Nudge screen"></canvas>
+<button id="dial" type="button" role="slider" aria-label="Dial" aria-valuemin="1"></button></div>
+<div><p id="where" role="status">Loading…</p>
+<label for="time" id="timel" style="display:block;margin-top:10px"></label><input type="range" id="time" min="0" max="1430" step="10">
+<div class="row2"><button type="button" id="near" aria-pressed="false">Near a turn</button><button type="button" id="tunnel" aria-pressed="false">In a tunnel</button></div></div></div>
+<div id="phone"></div>
+</div>
+<section class="ideas"><h2>Four things to add to the dial</h2><p style="max-width:60ch">Each one answers a question riders have, and works at a glance. Add them in the phone settings above to try them.</p>
+<div class="four" id="four"></div></section><p style="margin-top:32px" class="mute">Road, rivers and towns: © <a href="https://www.openstreetmap.org/copyright" style="color:inherit">OpenStreetMap contributors</a>. Speed, times and traffic are made up. Do not use it to find your way.</p>
+</main><script src="virtual-test-data.js"></script><script src="real-trip.js"></script><script src="chosen-map.js"></script><script>
+const $=i=>document.getElementById(i);
+const F=(s,w=800)=>`${Math.min(w,700)} ${s}px Inter, Arial, sans-serif`;
+const dist=d=>d>=1000?[(d/1000).toFixed(1),'km']:[String(Math.max(0,Math.round(d/10)*10)),'m'];
+// The same drawing as firmware/nudge/screens.h: Swiss grid, one line weight, a light card for the next turn.
+const SZ=[24,35,47,70,94],GX=14,GW=214;
+function stroke(c,pts,w,col){c.save();c.lineCap=c.lineJoin='round';c.strokeStyle=col;c.lineWidth=w;c.beginPath();pts.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.stroke();c.restore()}
+function bow(c,a,m,b,w,col){c.save();c.lineCap='round';c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(...a);c.quadraticCurveTo(...m,...b);c.stroke();c.restore()}
+function disc(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function box(c,x,y,w,h,r,col){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+// a line with rounded corners and an open arrowhead
+function sign(c,q,cx,cy,s,mir,col){q=q.map(a=>[cx+(mir?-a[0]:a[0])*s,cy+a[1]*s]);const n=q.length;c.save();c.lineCap=c.lineJoin='round';c.strokeStyle=col;c.lineWidth=20*s;c.beginPath();c.moveTo(...q[0]);
+  let p=q[0];for(let i=1;i<n-1;i++){const t=q[i],e=q[i+1],a=Math.hypot(t[0]-p[0],t[1]-p[1]),b=Math.hypot(e[0]-t[0],e[1]-t[1]),r=Math.min(30*s,Math.min(a,b)/2),at=(z,l)=>[t[0]+(z[0]-t[0])/l*r,t[1]+(z[1]-t[1])/l*r],k=at(e,b);c.lineTo(...at(p,a));c.quadraticCurveTo(...t,...k);p=k}
+  const t=q[n-1],a=Math.atan2(t[1]-p[1],t[0]-p[0]);c.lineTo(...t);for(const d of[-.75,.75]){c.moveTo(...t);c.lineTo(t[0]-Math.cos(a+d)*46*s,t[1]-Math.sin(a+d)*46*s)}c.stroke();c.restore()}
+const SIGNS={straight:[[0,70],[0,-58]],turn:[[-40,70],[-40,-24],[50,-24]],uturn:[[-38,70],[-38,-50],[34,-50],[34,34]],slight:[[-26,70],[-26,6],[30,-50]]},REACH={slight:40,straight:44,left:60,right:50,uturn:48,round:58,end:46};
+function arrow(c,m,x,y,s,col){x+=REACH[m]*s;const back=col==='#000'?PAPER:'#000';
+  if(m==='round'){stroke(c,[[x,y+34*s],[x,y+70*s]],20*s,col);disc(c,x,y-8*s,58*s,col);disc(c,x,y-8*s,40*s,back);if(s>.4){const z=s>1?70:24;c.fillStyle=col;c.font=F(z);c.textAlign='center';c.fillText('2',x,y-8*s+z*.36);c.textAlign='left'}}
+  else if(m==='end'){for(let i=0;i<=12;i+=.5)disc(c,x,y-20*s+i*7*s,(46-i*3.4)*s,col);disc(c,x,y-20*s,17*s,back)}
+  else sign(c,SIGNS[m==='left'||m==='right'?'turn':m],x,y,s,m==='left',col)}
+let PAPER='#dfe2d8';
+const ICONS={
+  phone(c,x,y,p,o=18){box(c,x+o,y-52,62,104,17,p);box(c,x+o+11,y-41,40,82,6,'#000');box(c,x+o+21,y+27,20,6,3,p)},
+  battery(c,x,y,p,f=14){box(c,x,y-31,100,62,18,p);box(c,x+11,y-20,78,40,7,'#000');box(c,x+18,y-13,f,26,5,p);box(c,x+105,y-12,8,24,4,p)},
+  call(c,x,y,p,out){c.save();c.translate(x-6,y-51);c.lineCap=c.lineJoin='round';c.strokeStyle=p;c.lineWidth=10;c.beginPath();[[13,14],[35,14],[45,38],[32,49],[40,61],[52,69],[63,56],[87,66],[87,88]].forEach(q=>c.lineTo(...q));c.quadraticCurveTo(12,93,13,14);c.closePath();c.stroke();c.restore();const l=[x+60,y-9],h=[x+94,y-43],t=out?h:l,d=out?-23:23;stroke(c,[l,h],10,p);stroke(c,[[t[0]+d,t[1]],t,[t[0],t[1]-d]],10,p)},
+  gps(c,x,y,p){c.save();c.lineJoin='round';c.strokeStyle=p;c.lineWidth=11;c.beginPath();[[92,-43],[7,-9],[45,4],[58,42]].forEach(q=>c.lineTo(x+q[0],y+q[1]));c.closePath();c.stroke();c.restore()},
+  bike(c,x,y,p){[25,93].forEach(w=>{disc(c,x+w,y+18,25,p);disc(c,x+w,y+18,17,'#000')});[[[25,18],[55,18],[43,-18],[25,18]],[[43,-18],[80,-18],[55,18]],[[90,-36],[76,-32],[93,18]],[[43,-18],[39,-30]],[[30,-31],[49,-31]]].forEach(l=>stroke(c,l.map(q=>[x+q[0],y+q[1]]),8,p))},
+  car(c,x,y,p){stroke(c,[[x+14,y-2],[x+26,y-36],[x+78,y-36],[x+90,y-2]],11,p);box(c,x,y-8,104,44,14,p);box(c,x+8,y+22,20,26,7,p);box(c,x+76,y+22,20,26,7,p);disc(c,x+21,y+13,8,'#000');disc(c,x+83,y+13,8,'#000');box(c,x+40,y+9,24,8,4,'#000')},
+  slash(c,x,y,p){stroke(c,[[x+6,y-44],[x+94,y+44]],27,'#000');stroke(c,[[x+6,y-44],[x+94,y+44]],11,p)}};
+const label=(c,t,x,y,max,col)=>{c.font=F(24,500);c.fillStyle=col;c.textAlign='left';while(c.measureText(t).width>max&&t.includes(' '))t=t.slice(0,t.lastIndexOf(' '));c.fillText(t,x,y)};
+// text on the grid line: steps down through the five letter sizes until it fits
+function fit(c,t,x,y,max,z,col){for(;z>0;z--){c.font=F(SZ[z]);if(c.measureText(t).width<=max)break}c.font=F(SZ[z]);c.fillStyle=col;c.textAlign='left';c.fillText(t,x,y)}
+function far(c,d,x,y,max,z,col){const [n,u]=dist(d);let w,v;for(;;z--){c.font=F(SZ[z]);w=c.measureText(n).width;c.font=F(SZ[Math.max(0,z-3)]);v=c.measureText(u).width;if(w+v+7<=max||!z)break}c.fillStyle=col;c.textAlign='left';c.fillText(u,x+w+7,y);c.font=F(SZ[z]);c.fillText(n,x,y)}
+const P='#dfe2d8',K='#000';
+const EXTRA={
+ fuel:{t:'Fuel',q:'Where can I fill up?',b:'The next petrol pump on your way. Hold the dial to go there first.',m:'Needs a Google place search, which has its own price.'},
+ speed:{t:'Speed',q:'How fast am I going?',b:'Your speed, large, with the next turn below.',m:'From the phone’s GPS. The easiest one to build.'},
+ compass:{t:'Compass',q:'Which way is it?',b:'Points straight at the place you are going, so you can choose your own roads.',m:'Not a route: it does not know one-way streets.'},
+ bike:{t:'My bike',q:'Where did I park?',b:'Take Nudge with you, and it points the way back to your bike.',m:'Weak inside basement parking, where GPS is poor.'}};
+const turnStrip=c=>{box(c,6,318,228,66,24,P);arrow(c,'right',22,350,.36,K);far(c,NEAR()?90:220,78,366,140,2,K)};
+const needle=(c,x,y,r,a)=>{c.save();c.strokeStyle=P;c.lineWidth=5;c.beginPath();c.arc(x,y,r,0,7);c.stroke();c.translate(x,y);c.rotate(a);c.fillStyle=c.strokeStyle=P;c.lineJoin='round';c.lineWidth=8;c.beginPath();[[0,-.62],[.44,.44],[0,.24],[-.44,.44]].forEach(q=>c.lineTo(q[0]*r,q[1]*r));c.closePath();c.fill();c.stroke();c.restore()};
+const DRAW={
+ fuel(c){c.save();c.translate(0,-8);c.strokeStyle=P;c.lineWidth=11;c.lineJoin=c.lineCap='round';c.beginPath();c.roundRect(24,34,56,84,12);c.stroke();stroke(c,[[40,60],[64,60]],11,P);stroke(c,[[80,82],[94,82],[102,92],[102,102],[112,108],[120,100],[120,62],[104,44]],9,P);c.restore();
+  far(c,1200,GX,196,GW,3,P);fit(c,'Fuel',GX,244,GW,1,P);label(c,'Hold to go',GX,284,GW,P);turnStrip(c)},
+ speed(c){c.font=F(150);c.fillStyle=P;c.textAlign='left';c.fillText('42',GX-6,170);fit(c,'km/h',GX,218,GW,1,P);label(c,'Arrive 7:02',GX,270,GW,P);turnStrip(c)},
+ compass(c){needle(c,120,98,78,.75);far(c,15900,GX,252,GW,3,P);label(c,'Straight line',GX,288,GW,P);turnStrip(c)},
+ bike(c){needle(c,120,98,78,-.9);far(c,240,GX,252,GW,3,P);ICONS.bike(c,GX,316,P);label(c,'Parked 5:10',GX,384,GW,P)}};
+const pixels=f=>{const cv=document.createElement('canvas');cv.width=240;cv.height=400;const c=cv.getContext('2d',{willReadFrequently:true});c.fillStyle=K;c.fillRect(0,0,240,400);f(c);const d=c.getImageData(0,0,240,400).data,o=new Uint8Array(96000);for(let i=0;i<96000;i++)o[i]=d[i*4]>110;return o};
+
+const PARTS=['Morning','Day','Evening','Night'],BASE={turn:{t:'Next turn'},map:{t:'Map'},trip:{t:'Trip'}},ALL={...BASE,...EXTRA};
+const ALERTS=['Service road','Flyover','Slow traffic','New route','Incoming call','Outgoing call','Phone battery low'];
+const fresh=()=>({dial:['turn','map','trip'],first:0,press:0,take:0,mode:0,level:[30,0,40,20],times:0,own:[360,450,1065,1155],when:0,dark:true,alerts:ALERTS.map(()=>true),secs:1,veh:0});
+let C=fresh();try{C={...C,...JSON.parse(localStorage.getItem('nudge-settings')||'{}')}}catch(e){}
+const V={pos:0,min:600,near:false,tunnel:false,page:'main',alert:-1,manual:null};
+const MAP=()=>chosenMap(V.near?160:30,C.veh?18:36);
+const NEAR=()=>V.near,SUN=[390,1095],starts=()=>C.times?C.own:[SUN[0]-30,SUN[0]+60,SUN[1]-30,SUN[1]+60];
+const clock=m=>`${(Math.floor(m/60)+11)%12+1}:${String(m%60).padStart(2,'0')} ${m<720?'am':'pm'}`;
+// the part of the day that started last
+const part=()=>{const s=starts();let b=0,g=1e9;s.forEach((v,i)=>{const d=(V.min-v+1440)%1440;if(d<g){g=d;b=i}});return b};
+const sun=()=>{if(V.tunnel)return .06;const up=(V.min-SUN[0]+40)/70,dn=(SUN[1]+40-V.min)/70;return Math.max(.06,Math.min(1,up,dn))};
+let touched=0;
+function lightNow(){if(V.manual!==null)return V.manual;if(C.mode===1)return 0;const p=part();let l=C.level[p];if(V.tunnel&&C.dark)l=Math.max(l,C.level[2]);
+  if(C.when===1&&!V.near&&Date.now()-touched>5000)l=0;return l}
+const days=l=>Math.round(800/(1.58+l/10*(C.when?.25:1)+2.2));
+let data=null;
+const raw=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function load(){const r=RIDE.motor,b=RIDE.bicycle,un=async s=>new Uint8Array(await new Response(new Blob([raw(s)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());data=await Promise.all([r,b].map(async q=>({f:await un(q.frames),i:new Uint16Array(raw(q.index).buffer)})))}
+function real(col){const q=data[C.veh],o=q.i[(V.near?16:3)*20+C.first*10+col]*12000,out=new Uint8Array(96000);for(let y=0;y<400;y++)for(let x=0;x<240;x++){const X=399-y;out[y*240+x]=q.f[o+x*50+(X>>3)]>>(7-(X&7))&1}return out}
+function draw(){
+  const n=C.dial.length;V.pos=Math.min(V.pos,n-1);const id=C.dial[V.pos],step=n>3?100/(n-1):50,ang=i=>(i-(n-1)/2)*step,a=sun(),l=lightNow(),w=Math.pow(l/100,.6)*(1-a);
+  if(data){const forced=V.near&&C.take>0&&id!=='turn'&&id!=='bike',v=forced?'turn':id,bits=V.alert>=0?real(3+V.alert):v==='map'?MAP():v in BASE?real(['turn','map','trip'].indexOf(v)):pixels(DRAW[v]),im=new ImageData(240,400),px=new Uint32Array(im.data.buffer),
+    mix=(p,q)=>Math.round(Math.min(255,p*a+q*w)),on=0xff000000|mix(216,176)<<16|mix(226,218)<<8|mix(223,250);
+    for(let i=0;i<96000;i++)px[i]=bits[i]?on:0xff050505;$('screen').getContext('2d').putImageData(im,0,0);
+    $('where').textContent=V.alert>=0?ALERTS[V.alert]:forced?'The next turn took over':id==='map'?'Map: Thiruvalla to Kozhencherry':ALL[id].t}
+  $('dots').innerHTML=C.dial.map((_,i)=>{const r=ang(i)*Math.PI/180;return`<circle cx="${(23.5+Math.sin(r)*10.4).toFixed(2)}" cy="${(76.2-Math.cos(r)*10.4).toFixed(2)}" r=".55"/>`}).join('');
+  $('knob').style.transform=`rotate(${ang(V.pos)}deg)`;const d=$('dial');d.setAttribute('aria-valuemax',n);d.setAttribute('aria-valuenow',V.pos+1);d.setAttribute('aria-valuetext',ALL[id].t);
+  const g=Math.round(18+a*196),st=$('stage').style;st.colorScheme=g>118?'light':'dark';st.setProperty('--room',`rgb(${g},${g+1},${g+3})`);st.setProperty('--roomink',g>118?'#111213':'#eeefef');st.setProperty('--roombtn',g>118?'#fff':'#111213');st.setProperty('--metal',(.28+.72*a).toFixed(2));
+  $('time').value=V.min;$('timel').textContent=`${clock(V.min)}, ${PARTS[part()].toLowerCase()}. Light: ${l?l+'%':'off'}`;$('near').setAttribute('aria-pressed',V.near);$('tunnel').setAttribute('aria-pressed',V.tunnel)}
+
+// the phone
+const esc=JSON.stringify,seg=(k,l,name)=>`<div class="seg" role="group" aria-label="${name}">${l.map((t,i)=>`<button type="button" data-a='["set","${k}",${i}]' aria-pressed="${C[k]===i}">${t}</button>`).join('')}</div>`,
+ sw=(t,on,a)=>`<button type="button" class="item" role="switch" aria-checked="${on}" data-a='${a}'><span>${t}</span><i class="sw"></i></button>`,
+ go=(t,v,p)=>`<button type="button" class="item" data-a='["page","${p}"]'><span>${t}</span><em>${v} ›</em></button>`;
+const PAGE={
+ main:()=>`<h2 tabindex="-1">Settings</h2><div class="card">${go('Dial',C.dial.length+' screens','dial')}${go('Light',C.mode?'Dial only':'Automatic','light')}${go('Alerts',C.alerts.filter(Boolean).length+' on','alerts')}${go('Riding',C.veh?'Bicycle':'Motorbike','riding')}</div><p class="cap">Nudge remembers your choices when the phone is not connected.</p><div class="card"><button type="button" class="item" data-a='["copy"]'><span id="cp">Copy my choices</span></button><button type="button" class="item" data-a='["reset"]'><span>Back to the original settings</span></button></div>`,
+ dial:()=>`<h2 tabindex="-1">Dial</h2><p class="head">On the dial, left to right</p><div class="card">${C.dial.map((d,i)=>`<div class="item"><span>${i+1}. ${ALL[d].t}</span>${i?`<button type="button" class="sq" aria-label="Move ${ALL[d].t} left" ${i<2?'disabled':''} data-a='["move",${i},-1]'>↑</button><button type="button" class="sq" aria-label="Move ${ALL[d].t} right" ${i>C.dial.length-2?'disabled':''} data-a='["move",${i},1]'>↓</button><button type="button" class="sq" aria-label="Remove ${ALL[d].t}" data-a='["del",${i}]'>✕</button>`:'<em>Always first</em>'}</div>`).join('')}</div><p class="cap">Fully left is always your next turn, so you can find it without looking.</p>
+ ${Object.keys(ALL).some(k=>!C.dial.includes(k))?`<p class="head">Add a screen</p><div class="card">${Object.keys(ALL).filter(k=>!C.dial.includes(k)).map(k=>C.dial.length<5?`<button type="button" class="item" data-a='["add","${k}"]'><span>${ALL[k].t}</span><em>Add</em></button>`:`<div class="item"><span>${ALL[k].t}</span></div>`).join('')}</div><p class="cap">${C.dial.length<5?'Up to 5. Three is easiest to use with gloves.':'The dial is full. Remove one to add another.'}</p>`:''}
+ <p class="head">Next turn looks like</p><div class="card">${seg('first',['Arrow','Road ahead'],'Next turn looks like')}</div><p class="head">Press the dial for</p><div class="card">${seg('press',['Light','Next turn'],'Press the dial for')}</div><p class="head">Near a turn, on other screens</p><div class="card">${seg('take',['Stay','Show the turn'],'Near a turn')}</div><p class="cap">In the last 50 metres the turn always takes over (25 on a bicycle).</p>`,
+ light:()=>`<h2 tabindex="-1">Light</h2><div class="card">${seg('mode',['Automatic','Only the dial'],'Light')}</div><p class="cap">${C.mode?'The light stays off until you press the dial.':'Sunlight lights the screen by day, for free. The light helps when it is dark.'}</p>${C.mode?'':`
+ <div class="card">${PARTS.map((t,i)=>`<div class="lev"><div><label for="l${i}">${t}</label><em>from ${clock(starts()[i])} · <span id="v${i}">${C.level[i]?C.level[i]+'%':'Off'}</span></em></div><input type="range" id="l${i}" data-l="${i}" min="0" max="100" step="10" value="${C.level[i]}"></div>`).join('')}</div><p class="cap" id="bat"></p>
+ <p class="head">Times</p><div class="card">${seg('times',['Follow the sun','My own'],'Times')}${C.times?PARTS.map((t,i)=>`<div class="item"><span><label for="t${i}">${t} starts</label></span><input type="time" id="t${i}" data-t="${i}" value="${String(Math.floor(C.own[i]/60)).padStart(2,'0')}:${String(C.own[i]%60).padStart(2,'0')}"></div>`).join(''):''}</div>
+ <p class="head">When it is on</p><div class="card">${seg('when',['Whole ride','Near turns'],'When it is on')}</div><p class="cap">Near turns uses less battery. The battery sum above then counts the light for a quarter of the ride. The light also comes on for 5 seconds when you touch the dial.</p><div class="card">${sw('Light in dark places by day',C.dark,'["flip","dark"]')}</div><p class="cap">For tunnels and basements. Uses the light sensor.</p>`}`,
+ alerts:()=>`<h2 tabindex="-1">Alerts</h2><div class="card">${ALERTS.map((t,i)=>sw(t,C.alerts[i],`["alert",${i}]`)).join('')}</div><p class="cap">Phone lost and No GPS are always shown, so you never follow an old arrow.</p><p class="head">Show each one for</p><div class="card">${seg('secs',['4 sec','6 sec','10 sec'],'Show each one for')}</div>`,
+ riding:()=>`<h2 tabindex="-1">Riding</h2><div class="card">${seg('veh',['Motorbike','Bicycle'],'Riding')}</div><p class="cap">Motorbike includes scooters. Changes the route and how early turns are shown.</p>`};
+function phone(focus){$('phone').innerHTML=`<div class="bar">${V.page==='main'?'':`<button type="button" data-a='["page","main"]'>‹ Settings</button>`}</div>`+PAGE[V.page]();battery();if(focus)(focus==='h'?$('phone').querySelector('h2'):[...$('phone').querySelectorAll('[data-a]')].find(b=>b.dataset.a===focus&&!b.disabled)||$('phone').querySelector('h2')).focus({preventScroll:true})}
+function battery(){const b=$('bat');if(!b)return;const p=part();b.textContent=`Riding 1 hour a day in the ${PARTS[p]==='Day'?'daytime':PARTS[p].toLowerCase()}: about ${days(C.level[p])} days per charge. With no light: about ${days(0)}. Calculated, not measured.`}
+const keep=()=>{try{localStorage.setItem('nudge-settings',JSON.stringify(C))}catch(e){}};
+const DAY=[400,720,1110,1320],goPart=i=>{V.min=C.times?(C.own[i]+20)%1440:DAY[i]};
+let off;const flash=i=>{V.alert=i;clearTimeout(off);off=setTimeout(()=>{V.alert=-1;draw()},[4000,6000,10000][C.secs])};
+const DO={page(p){V.page=p;V.alert=-1;if(p==='light'&&V.min===600)V.min=DAY[2]},
+ set(k,v){C[k]=v;V.manual=null;if(k==='first')V.pos=0;if(k==='take'){V.near=true;V.pos=Math.min(1,C.dial.length-1)}if(k==='when')touched=0;if(k==='secs'){const i=C.alerts.indexOf(true);if(i>=0)flash(i)}},
+ flip(k){C[k]=!C[k];V.tunnel=true;V.min=720;V.manual=null},alert(i){C.alerts[i]=!C.alerts[i];if(C.alerts[i])flash(i);else V.alert=-1},
+ move(i,d){const [x]=C.dial.splice(i,1);C.dial.splice(i+d,0,x);V.pos=i+d},del(i){C.dial.splice(i,1);V.pos=0},add(k){if(C.dial.length<5){C.dial.push(k);V.pos=C.dial.length-1}},
+ reset(){C=fresh();V.pos=0;V.manual=null},
+ copy(){const y=C.alerts.map((a,i)=>a?ALERTS[i]:0).filter(Boolean).join(', ')||'none',t=`My Nudge settings
+- Dial: ${C.dial.map(d=>ALL[d].t).join(', ')}
+- Next turn: ${['Arrow','Road ahead'][C.first]}
+- Press the dial: ${['Light','Next turn'][C.press]}
+- Near a turn: ${['Stay','Show the turn'][C.take]}
+- Light: ${C.mode?'only the dial':PARTS.map((p,i)=>p+' '+C.level[i]+'%').join(', ')+(C.when?', near turns only':', whole ride')+(C.times?', own times '+C.own.map(clock).join(' / '):', follows the sun')}
+- Light in dark places: ${C.dark?'yes':'no'}
+- Alerts: ${y}, ${['4','6','10'][C.secs]} seconds
+- Riding: ${C.veh?'Bicycle':'Motorbike'}`;const say=s=>{const e=$('cp');if(e)e.textContent=s};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>say('Copied'),()=>say('Could not copy'));return true}};
+$('phone').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const [f,...a]=JSON.parse(b.dataset.a);if(DO[f](...a))return;keep();phone(f==='page'?'h':f==='move'?esc(['move',a[0]+a[1],a[1]]):b.dataset.a);if(f==='page'&&innerWidth>820)scrollTo({top:Math.min(scrollY,$('phone').offsetTop)});draw()};
+$('phone').oninput=e=>{const l=e.target.dataset.l;if(l===undefined)return;C.level[l]=+e.target.value;$('v'+l).textContent=C.level[l]?C.level[l]+'%':'Off';goPart(+l);V.tunnel=false;V.manual=null;touched=Date.now();battery();keep();draw()};
+$('phone').onchange=e=>{const t=e.target.dataset.t;if(t===undefined||!e.target.value)return;const [h,m]=e.target.value.split(':');C.own[t]=h*60+ +m;keep();const id=e.target.id;phone();$(id).focus();draw()};
+$('time').oninput=e=>{V.min=+e.target.value;V.manual=null;battery();draw()};$('near').onclick=()=>{V.near=!V.near;draw()};$('tunnel').onclick=()=>{V.tunnel=!V.tunnel;V.manual=null;draw()};
+let dim;const touch=()=>{touched=Date.now();clearTimeout(dim);dim=setTimeout(draw,5100)};
+const turn=v=>{v=Math.max(0,Math.min(C.dial.length-1,v));touch();if(v!==V.pos){V.pos=v;V.alert=-1}draw()};
+{const d=$('dial');let x=null,from=0,moved=false;d.onpointerdown=e=>{x=e.clientX;from=V.pos;moved=false;d.setPointerCapture(e.pointerId)};
+d.onpointermove=e=>{if(x===null)return;const m=e.clientX-x;if(Math.abs(m)>8)moved=true;if(moved)turn(from+Math.round(m/28))};d.onpointerup=d.onpointercancel=()=>{x=null};
+d.onclick=()=>{if(!moved){if(C.press)turn(0);else{V.manual=lightNow()?0:Math.max(40,C.level[part()]);draw()}}moved=false};
+d.onkeydown=e=>{const s={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(s){e.preventDefault();turn(V.pos+s)}}}
+{let p='';for(let j=0;j<=360;j++){const a=j/180*Math.PI,u=(j%60-30)/180*Math.PI,k=4.41-(9*Math.sin(u))**2,r=k>0?Math.min(7.5,9*Math.cos(u)-Math.sqrt(k)):7.5;p+=(j?'L':'M')+(23.5+Math.cos(a)*r).toFixed(2)+' '+(76.2+Math.sin(a)*r).toFixed(2)}$('rim').setAttribute('d',p+'Z')}
+$('four').innerHTML=Object.entries(EXTRA).map(([k,e])=>`<div><canvas id="x-${k}" width="240" height="400" role="img" aria-label="${e.t} screen"></canvas><h3>${e.t}</h3><p><b>${e.q}</b> ${e.b}</p><p class="mute">${e.m}</p></div>`).join('');
+const ideas=()=>Object.keys(EXTRA).forEach(k=>{const b=pixels(DRAW[k]),im=new ImageData(240,400),px=new Uint32Array(im.data.buffer);for(let i=0;i<96000;i++)px[i]=b[i]?0xffd8e2df:0xff000000;$('x-'+k).getContext('2d').putImageData(im,0,0)});
+phone();draw();document.fonts.load('700 40px Inter').catch(()=>{}).then(()=>Promise.all([500,600].map(w=>document.fonts.load(w+' 20px Inter')))).catch(()=>{}).then(()=>{ideas();draw()});
+load().then(draw,()=>{$('where').textContent='This browser is too old to show the screen. Try a newer one.'});
+</script></body></html>

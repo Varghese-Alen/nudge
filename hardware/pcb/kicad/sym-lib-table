@@ -1,0 +1,1 @@
+(sym_lib_table (version 7) (lib (name "nudge") (type "KiCad") (uri "${KIPRJMOD}/nudge.kicad_sym") (options "") (descr "Nudge parts")))

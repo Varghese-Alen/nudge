@@ -1,0 +1,3 @@
+// Put your own Google key in Secrets.xcconfig, which is never shared: MAPS_API_KEY = your key
+MAPS_API_KEY =
+#include? "Secrets.xcconfig"

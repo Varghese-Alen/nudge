@@ -1,0 +1,2 @@
+(version 1)
+(rule usb_socket_edge (condition "A.memberOfFootprint('J1')") (constraint edge_clearance (min 0.09mm)))

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Nudge map options</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0d0e);--ink:light-dark(#111213,#eeefef);--mute:light-dark(#5b5f63,#a6aaad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,"Segoe UI",Arial,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:48px 24px 72px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px}
+main>p{max-width:62ch;margin:0 0 40px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 32px}
+canvas{display:block;width:100%;max-width:240px;height:auto;background:#000;border:10px solid #000;border-radius:30px;box-sizing:content-box;outline:2px solid #8b9094}
+@media(max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 20px}canvas{box-sizing:border-box;border-width:6px;border-radius:22px}main{padding:32px 16px 56px}}
+@media(min-width:861px){.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px}}.four canvas{box-sizing:border-box;border-width:6px;border-radius:24px}.two{grid-template-columns:repeat(2,minmax(0,300px));margin-bottom:56px}
+.next{font-size:clamp(24px,4vw,32px);margin-top:72px}
+h2{font-size:20px;line-height:1.25;margin:16px 0 4px}
+.grid p{margin:0;font-size:15px}.grid p+p{color:var(--mute);margin-top:6px}
+</style></head><body><main>
+<h1>The Nudge map</h1>
+<p>Your whole trip at a glance, like the Apple Watch map. This is a real trip: Thiruvalla to Kozhencherry (689 641) on the TK Road, in four places along the way. The way ahead is up. It is a design, not in the device software yet.</p>
+<div class="grid four" id="app"></div>
+<h1 class="next">The compass</h1>
+<p>The corner of the same map, three times larger. The triangle shows north and moves round the ring as you turn. The arrow in the middle is you.</p>
+<div class="grid four" id="cmp"></div>
+<p style="margin-top:40px">Road, rivers and towns: © <a href="https://www.openstreetmap.org/copyright" style="color:inherit">OpenStreetMap contributors</a>. Speed, times and traffic are made up. Do not use it to find your way.</p>
+</main><script src="real-trip.js"></script><script src="chosen-map.js"></script><script>
+const $=i=>document.getElementById(i),stops=[[0,'Thiruvalla','The dashed line is a second way, by Chengannur and Aranmula. The dotted bands are the Manimala and Pampa rivers.'],[7300,'Eraviperoor','The second way is behind you now, so it goes away and the map moves in.'],[12200,'Pullad','The Pampa and Kozhencherry come closer.'],[16300,'Before the Pampa bridge','Only the last part of the trip is left.']];
+$('app').innerHTML=stops.map((o,i)=>`<div><canvas id="m${i}" width="240" height="400" role="img" aria-label="Map at ${o[1]}"></canvas><h2>${o[1]}</h2><p>${o[2]}</p></div>`).join('');
+$('cmp').innerHTML=stops.slice(0,2).map((o,i)=>`<div><canvas id="c${i}" width="240" height="240" role="img" aria-label="Compass at ${o[1]}"></canvas><h2>${i?'Later':'At the start'}</h2><p>${i?'The road has turned, so north has moved.':'You ride roughly east, so north is on your left.'}</p></div>`).join('');
+function all(){stops.forEach((o,i)=>{const b=chosenMap(o[0]),im=new ImageData(240,400),px=new Uint32Array(im.data.buffer);for(let j=0;j<96000;j++)px[j]=b[j]?0xffd8e2df:0xff000000;$('m'+i).getContext('2d').putImageData(im,0,0);if(i<2){const c=$('c'+i).getContext('2d');c.imageSmoothingEnabled=false;c.drawImage($('m'+i),0,0,80,80,0,0,240,240)}})}
+all();Promise.all([500,600,700].map(w=>document.fonts.load(w+' 40px Inter'))).then(all,()=>{});
+</script></body></html>

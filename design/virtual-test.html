@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Nudge virtual test</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceded,#0c0d0e);--ink:light-dark(#111213,#eeefef);--mute:light-dark(#55595d,#a6aaad);--line:light-dark(#c9cbcd,#2e3133);--on:light-dark(#111213,#eeefef);--onink:light-dark(#fff,#111213)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,"Segoe UI",Arial,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:40px 24px 72px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0 72px;align-items:start}
+.top{grid-column:1/-1;max-width:62ch;margin-bottom:32px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:20px;line-height:1.25;margin:0 0 12px}p{margin:0 0 12px}
+.left{position:sticky;top:20px;text-align:center}
+#body{position:relative;width:min(300px,100%);aspect-ratio:50/95;margin:0 auto 16px}
+#body.real{width:50mm}
+#body svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#screen{position:absolute;left:9.6%;top:8.21%;width:70.56%;height:61.9%;transition:filter .25s}
+.night #front{filter:brightness(.4)}.night #screen{filter:brightness(.16)}.night.lit #screen{filter:none}
+#dial{position:absolute;left:31%;top:74.6%;width:38%;aspect-ratio:1;border-radius:50%;background:none;border:0;padding:0;min-height:0;cursor:grab;touch-action:pan-y}
+#knob{transition:transform .18s}
+section{border-top:1px solid var(--line);padding:22px 0 24px}section:first-child{border:0;padding-top:0}
+.set{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;border:0}.set:last-child{margin-bottom:0}
+.set>span,legend{width:100%;font-size:15px;color:var(--mute);padding:0;margin-bottom:2px}
+button{font:500 16px/1.1 Inter,Arial,sans-serif;min-height:44px;padding:0 16px;border:1px solid light-dark(#8b9094,#5b6064);background:transparent;color:inherit;border-radius:14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+:focus-visible{outline:3px solid #d0202c!important;outline-offset:3px}
+input[type=range]{width:100%;height:44px;accent-color:var(--on);margin:0}
+.note{font-size:15px;color:var(--mute);margin:0}
+.check{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.check div{display:flex;gap:8px}
+textarea{width:100%;min-height:96px;margin:14px 0 10px;padding:12px;font:inherit;color:inherit;background:transparent;border:1px solid light-dark(#8b9094,#5b6064);border-radius:14px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);padding:28px 16px 56px}.left{position:static;margin-bottom:28px}.top{margin-bottom:24px}#body{width:250px}.check{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){#knob,#screen{transition:none}}
+</style></head><body><main>
+<div class="top"><h1>Virtual Nudge</h1>
+<p>Try the device before it exists. The pictures were drawn by the real Nudge software, from the messages the Android app would send on a real trip: Thiruvalla to Kozhencherry (689 641) on the TK Road. Only the full map is a design picture that is not built yet.</p></div>
+
+<div class="left">
+<div id="body">
+<svg viewBox="-1.5 -4.2 50 95" aria-hidden="true"><defs><linearGradient id="al" x1="0" x2="1"><stop offset="0" stop-color="#8f9396"/><stop offset=".12" stop-color="#d5d7d9"/><stop offset=".88" stop-color="#c3c6c8"/><stop offset="1" stop-color="#808487"/></linearGradient><linearGradient id="kn" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#dfe1e2"/><stop offset="1" stop-color="#a4a8ab"/></linearGradient><linearGradient id="dish" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#74797c"/><stop offset="1" stop-color="#eceeef"/></linearGradient></defs>
+<rect x="-1.5" y="-4.2" width="50" height="95" rx="8" fill="url(#al)"/><g id="front"><rect x="-.5" y="-3.2" width="48" height="93" rx="7" fill="#ebecec"/></g><rect x="2.6" y="2.9" width="41.8" height="60.2" rx=".8" fill="#060605"/><g fill="#060605"><circle cx="23.50" cy="65.80" r=".95"/><circle cx="28.70" cy="67.19" r=".95"/><circle cx="32.51" cy="71.00" r=".95"/><circle cx="33.90" cy="76.20" r=".95"/><circle cx="32.51" cy="81.40" r=".95"/><circle cx="28.70" cy="85.21" r=".95"/><circle cx="23.50" cy="86.60" r=".95"/><circle cx="18.30" cy="85.21" r=".95"/><circle cx="14.49" cy="81.40" r=".95"/><circle cx="13.10" cy="76.20" r=".95"/><circle cx="14.49" cy="71.00" r=".95"/><circle cx="18.30" cy="67.19" r=".95"/></g>
+<g fill="#dfe2d8"><circle cx="14.49" cy="71.00" r=".5"/><circle cx="23.50" cy="65.80" r=".5"/><circle cx="32.51" cy="71.00" r=".5"/></g>
+<circle cx="23.5" cy="76.2" r="7.95" fill="#000"/><g id="knob" style="transform-origin:23.5px 76.2px"><path id="edge" fill="url(#kn)"/><circle cx="23.5" cy="74.3" r="3.7" fill="url(#dish)"/><rect x="23.1" y="69.3" width=".8" height="1.5" rx=".3" fill="#d0202c"/></g></svg>
+<canvas id="screen" width="240" height="400" role="img" aria-label="Nudge screen"></canvas>
+<button id="dial" type="button" role="slider" aria-label="Dial" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"></button>
+</div>
+<p class="note" id="where" role="status">Loading the pictures…</p>
+</div>
+
+<div>
+<section><h2>Turn the dial</h2>
+<p class="note" style="margin-bottom:12px">Drag the dial sideways, use the arrow keys on it, or pick a position.</p>
+<div class="set" id="view"></div>
+<div class="set" id="look"></div></section>
+
+<section><h2>Ride</h2>
+<div class="set" id="ride"></div>
+<label class="note" for="seek" id="seekl">Place on the ride</label><input type="range" id="seek" min="0" max="324" value="0">
+<div class="set" id="jump"></div></section>
+
+<section><h2>Phone settings</h2>
+<div class="set" id="first"></div><div class="set" id="mapk"></div><div class="set" id="veh"></div></section>
+
+<section><h2>Alerts and calls</h2>
+<p class="note" style="margin-bottom:12px">Each shows for 6 seconds. Close to a turn, the turn stays on screen instead.</p>
+<div class="set" id="alert"></div></section>
+
+<section><h2>When something goes wrong</h2><div class="set" id="state"></div></section>
+
+<section><h2>What do you think?</h2>
+<p class="note">Mark each one, add notes, then copy your answers and paste them in our chat.</p>
+<div id="checks"></div>
+<label class="note" for="notes">Notes</label><textarea id="notes" placeholder="Anything you would change"></textarea>
+<button id="copy" type="button">Copy my answers</button> <span class="note" id="copied" role="status"></span></section>
+
+<section><p class="note credit">Road, rivers and towns: © <a href="https://www.openstreetmap.org/copyright" style="color:inherit">OpenStreetMap contributors</a>. Speed, times and traffic are made up. Do not use it to find your way.</p></section><section><p class="note">This tests the look and how it feels to use. It does not test Bluetooth, real Google directions, sunlight, vibration or battery life. Those need the desk test with real parts. The dark setting and the light are a design idea and are not in the software yet.</p></section>
+</div></main>
+<script src="virtual-test-data.js"></script>
+<script src="real-trip.js"></script><script src="chosen-map.js"></script>
+<script>
+const $=i=>document.getElementById(i),VIEWS=['Turn','Map','Trip'],ALERTS=['Service road','Flyover','Slow traffic','New route found','Incoming call','Outgoing call','Phone battery low'],STATES=['Waiting for phone','Ready to start','Phone lost','Finding a new route','No GPS','Arrived'];
+const S={veh:'motor',first:1,map:1,view:0,step:0,play:true,rate:3,alert:-1,state:-1};
+const pic={},ctx=$('screen').getContext('2d'),img=ctx.createImageData(240,400),px=new Uint32Array(img.data.buffer);
+const bytes=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function load(v){if(!pic[v]){const r=RIDE[v],z=new Blob([bytes(r.frames)]).stream().pipeThrough(new DecompressionStream('gzip'));pic[v]={frames:new Uint8Array(await new Response(z).arrayBuffer()),index:new Uint16Array(bytes(r.index).buffer)}}return pic[v]}
+function draw(){const p=pic[S.veh];if(!p)return;
+  const col=S.first*10+(S.alert>=0?3+S.alert:S.view),n=S.state>=0?RIDE.gone.length*20+S.state:S.step*20+col,o=p.index[n]*12000,f=p.frames;
+  // close to a turn the turn takes over, so the map gives way as it does on the device
+  const full=S.map&&S.view===1&&S.alert<0&&S.state<0&&p.index[n]!==p.index[S.step*20+S.first*10]?fullMap():0;
+  if(full)for(let i=0;i<96000;i++)px[i]=full[i]?0xffd8e2df:0xff060605;else for(let y=0;y<400;y++)for(let x=0;x<240;x++){const X=399-y;px[y*240+x]=f[o+x*50+(X>>3)]>>(7-(X&7))&1?0xffd8e2df:0xff060605}
+  ctx.putImageData(img,0,0);
+  $('knob').style.transform=`rotate(${(S.view-1)*50}deg)`;$('dial').setAttribute('aria-valuenow',S.view+1);$('dial').setAttribute('aria-valuetext',VIEWS[S.view]);
+  const left=TRIP.total-RIDE.gone[S.step];$('seek').value=S.step;$('seekl').textContent=`Place on the ride: ${left>=1000?(left/1000).toFixed(1)+' km':left+' m'} to go`;
+  $('where').textContent=S.state>=0?STATES[S.state]:(S.alert>=0?ALERTS[S.alert]:VIEWS[S.view]+(full?', design picture':'')+place());
+  document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(S[b.dataset.k])===b.dataset.v))}
+let kept={};Promise.all([500,600,700].map(w=>document.fonts.load(w+' 20px Inter'))).catch(()=>{}).then(()=>{kept={};draw()});
+const fullMap=()=>{const k=S.veh+S.step;if(kept.k!==k)kept={k,b:chosenMap(RIDE.gone[S.step],S.veh==='motor'?36:18)};return kept.b};
+const place=()=>{const g=RIDE.gone[S.step],p=TRIP.places.filter(p=>!/Aranmula|Chengannur/.test(p.n)).sort((a,b)=>Math.abs(a.at-g)-Math.abs(b.at-g))[0];return Math.abs(p.at-g)<900?'. At '+p.n:''};
+let alertOff;
+function set(k,v){S[k]=v;
+  if(k==='alert'){S.state=-1;clearTimeout(alertOff);alertOff=setTimeout(()=>{S.alert=-1;draw()},6000)}
+  else if(k==='view'||k==='step'||k==='first'||k==='map'){S.state=-1;S.alert=-1}
+  if(k==='map')S.view=1;if(k==='veh')load(v).then(draw);if(k==='rate'||k==='play'||k==='veh')run();draw()}
+const group=(id,name,k,list)=>{$(id).setAttribute('role','group');$(id).setAttribute('aria-label',name);$(id).innerHTML=`<span>${name}</span>`;list.forEach(([t,v])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.dataset.k=k;b.dataset.v=v;b.onclick=()=>set(k,v);$(id).append(b)})};
+group('view','Dial position','view',VIEWS.map((t,i)=>[t,i]));group('first','First screen on Nudge','first',[['Road ahead',1],['Arrow',0]]);group('mapk','Map','map',[['Full map',1],['Built so far',0]]);group('veh','Riding','veh',[['Scooter or motorbike','motor'],['Bicycle','bicycle']]);
+group('ride','Speed','rate',[['Real speed',1],['3 times',3],['10 times',10],['50 times',50]]);group('alert','Show an alert','alert',ALERTS.map((t,i)=>[t,i]));group('state','Show a situation','state',[['Back to the ride',-1],...STATES.map((t,i)=>[t,i])]);
+const add=(id,t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>f(b);$(id).append(b);return b};
+const play=add('ride','Pause',()=>{set('play',!S.play)});
+$('jump').innerHTML='<span>Jump to</span>';[['Thiruvalla',0],['First turn',120],['Eraviperoor',7300],['Kumbanad',9800],['Pullad',12200],['Maramon',15400],['Turn in Kozhencherry',16900],['Almost there',17560]].forEach(([t,m])=>add('jump',t,()=>set('step',RIDE.gone.findIndex(g=>g>=m))));
+$('look').innerHTML='<span>Look</span>';const real=add('look','About real size',b=>{b.setAttribute('aria-pressed',$('body').classList.toggle('real'))}),dark=add('look','Dark outside',b=>{b.setAttribute('aria-pressed',document.body.classList.toggle('night'))});add('look','Press the dial for light',light);real.setAttribute('aria-pressed',false);dark.setAttribute('aria-pressed',false);
+let lightOff;function light(){document.body.classList.add('lit');clearTimeout(lightOff);lightOff=setTimeout(()=>document.body.classList.remove('lit'),6000)}
+let timer;function run(){clearInterval(timer);play.textContent=S.play?'Pause':'Play';if(S.play){let last=performance.now(),at=RIDE.gone[S.step];timer=setInterval(()=>{const t=performance.now(),dt=Math.min(1,(t-last)/1000);last=t;if(document.hidden||S.state>=0)return;const g=RIDE.gone;if(at<g[S.step]||at>=(g[S.step+1]||TRIP.total))at=g[S.step];at+=dt*S.rate*(S.veh==='motor'?10:5);if(at>=TRIP.total)at=0;let i=S.step;if(at<g[i])i=0;while(i<g.length-1&&g[i+1]<=at)i++;if(i!==S.step){S.step=i;draw()}},100)}}
+$('seek').oninput=e=>{if(S.play)set('play',false);set('step',+e.target.value)};
+// the dial: a drag sideways turns it, a press is the light
+{const d=$('dial');let x=null,from=0,moved=false;d.onpointerdown=e=>{x=e.clientX;from=S.view;moved=false;d.setPointerCapture(e.pointerId)};
+d.onpointermove=e=>{if(x===null)return;const v=Math.max(0,Math.min(2,from+Math.round((e.clientX-x)/34)));if(Math.abs(e.clientX-x)>8)moved=true;if(v!==S.view)set('view',v)};
+d.onpointerup=d.onpointercancel=()=>{x=null};d.onclick=()=>{if(!moved)light();moved=false};
+d.onkeydown=e=>{const s={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(s){e.preventDefault();set('view',Math.max(0,Math.min(2,S.view+s)))}}}
+{let p='';for(let j=0;j<=360;j++){const a=j/180*Math.PI,u=(j%60-30)/180*Math.PI,k=4.41-(9*Math.sin(u))**2,r=k>0?Math.min(7.5,9*Math.cos(u)-Math.sqrt(k)):7.5;p+=(j?'L':'M')+(23.5+Math.cos(a)*r).toFixed(2)+' '+(76.2+Math.sin(a)*r).toFixed(2)}$('edge').setAttribute('d',p+'Z')}
+// your answers stay in this browser
+const Q=['I know the next turn in one glance','The Road ahead view is easy to follow','The map helps me understand the trip','The dial feels natural','Alerts are clear and not annoying','Text and numbers are big enough at real size'];
+let A={};try{A=JSON.parse(localStorage.getItem('nudge-test')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('nudge-test',JSON.stringify(A))}catch(e){}};
+Q.forEach((q,i)=>{const r=document.createElement('div');r.className='check';r.innerHTML=`<span>${q}</span><div role="group" aria-label="${q}"></div>`;const bs=['Good','Change it'].map(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{A[i]=A[i]===t?undefined:t;save();show()};r.lastChild.append(b);return b});const show=()=>bs.forEach(b=>b.setAttribute('aria-pressed',A[i]===b.textContent));show();$('checks').append(r)});
+$('notes').value=A.notes||'';$('notes').oninput=e=>{A.notes=e.target.value;save()};
+$('copy').onclick=async()=>{const t='My Nudge test\n'+Q.map((q,i)=>`- ${q}: ${A[i]||'no answer'}`).join('\n')+(A.notes?'\nNotes: '+A.notes:'');try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied.'}catch(e){$('notes').value=t;$('notes').select();$('copied').textContent='Could not copy. Your answers are in the box: copy them from there.'}};
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)S.play=false;
+load('motor').then(()=>{draw();run()},()=>{$('where').textContent='This browser is too old to show the pictures. Try a newer one.'});
+</script></body></html>

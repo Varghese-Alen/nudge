@@ -1,0 +1,28 @@
+# keys: each builder uses their own Google key
+android/secrets.properties
+android/local.properties
+ios/Secrets.xcconfig
+*.keystore
+*.jks
+# build output
+build/
+.gradle/
+.idea/
+DerivedData/
+xcuserdata/
+*.uf2
+out/
+# personal ride logs may show where you live
+ride-logs/
+ios/Nudge.xcodeproj/
+ios/Nudge/Info.plist
+
+# 3D files are STEP and STL only
+hardware/cad/**
+!hardware/cad/**/
+!hardware/cad/**/*.stp
+!hardware/cad/**/*.stl
+!hardware/cad/source/*.py
+*.kicad_prl
+*-backups/
+__pycache__/

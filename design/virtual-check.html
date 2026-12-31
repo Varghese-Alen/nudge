@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Nudge app</title>
+
+<script>if(/test\.html$|^#test$/.test(location.pathname+location.hash)||location.hash==='#test')document.documentElement.classList.add('test')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+<style>
+html{height:100%}:root{color-scheme:light dark;--hero:light-dark(#111213,#1f2223);--sel:light-dark(#fff,#6a6f73);--bg:light-dark(#e6e7e8,#17191a);--app:light-dark(#f4f4f5,#000);--card:light-dark(#fff,#1b1d1e);--ink:light-dark(#111213,#f1f2f2);--mute:light-dark(#5b5f63,#a3a7aa);--onink:light-dark(#fff,#111213);--line:light-dark(#dfe1e2,#303335)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Inter,"Segoe UI",Arial,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:24px 24px 12px;display:flex;justify-content:center;align-items:center;gap:56px}
+.hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#body{position:relative;width:300px;flex:none;aspect-ratio:50/95}
+#body svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#screen{position:absolute;left:9.6%;top:8.21%;width:70.56%;height:61.9%}
+#dial{position:absolute;left:31%;top:74.6%;width:38%;aspect-ratio:1;border-radius:50%;background:none;border:0;padding:0;cursor:pointer}
+#knob{transition:transform .18s}#ring circle{opacity:0;transition:opacity .1s}#ring .some{opacity:.32}#ring .on{opacity:1;filter:drop-shadow(0 0 .7px #fff)}
+#dial{cursor:grab;touch-action:none}
+#screen{transition:filter .25s}.night #front{filter:brightness(.4)}.night #screen{filter:brightness(.16)}.low #screen{filter:brightness(.62) drop-shadow(0 0 8px #cfe3ff55)}body.low:not(.night) #screen{filter:brightness(1.1) drop-shadow(0 0 8px #cfe3ff55)}.lit #screen{filter:brightness(1.25) drop-shadow(0 0 14px #cfe3ff88)}
+.night{--hero:#1f2223;--sel:#6a6f73;--bg:#050606;--ink:#f1f2f2;--mute:#a3a7aa;--card:#1b1d1e;--line:#303335;--app:#000;--onink:#111213}
+.app h3{font-size:14px;font-weight:600;color:var(--mute);margin:4px 6px -6px}
+.list [role=switch] i{width:48px;height:29px;border:0;border-radius:15px;background:var(--mute);position:relative;transition:background .15s;flex:none}.list [role=switch] i:after{content:"";position:absolute;left:3px;top:3px;width:23px;height:23px;border-radius:50%;background:#fff;transition:left .15s}
+.list [aria-checked=true] i{background:#248a3d}.list [aria-checked=true] i:after{left:22px}
+.app>*{flex-shrink:0}
+#maps{padding:8px 18px 18px;gap:12px}.head{display:flex;align-items:center;gap:4px;margin-left:-10px}.head b{font-size:20px}.head button{width:44px;height:44px;border:0;background:none;padding:10px}.head svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#pic{display:block;border-radius:20px;background:light-dark(#e3e8e1,#22282a);width:100%}#land path{fill:none;stroke:light-dark(#fff,#363e41);stroke-width:7}#way{fill:none;stroke:light-dark(#111213,#f1f2f2);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}#from{fill:light-dark(#fff,#111213);stroke:light-dark(#111213,#f1f2f2);stroke-width:4}#dest{fill:#d0202c;stroke:#fff;stroke-width:3}
+.night #pic{background:#22282a}.night #land path{stroke:#363e41}.night #way{stroke:#f1f2f2}.night #from{fill:#111213;stroke:#f1f2f2}
+.app{scrollbar-width:none}
+#dialp{padding:8px 18px 14px;gap:12px}
+
+#count{justify-content:center}#arc{position:relative;height:178px;margin-top:4px}#arc svg{position:absolute;left:50%;top:76px;width:108px;margin-left:-54px}#arc button{position:absolute;transform:translate(-50%,-50%);min-height:44px;padding:0 12px;border:0;border-radius:14px;background:var(--card);font-size:14px;font-weight:600;white-space:nowrap}#arc [aria-pressed=true]{background:var(--ink);color:var(--onink)}
+#two{display:grid;grid-template-columns:1fr 1fr;gap:9px}#two button{min-height:48px;border:0;border-radius:14px;background:var(--line);font-size:16px;font-weight:600}#two button:disabled{opacity:.4}#arc button{touch-action:none}#arc .drag{z-index:2;opacity:.9}#arc .over{outline:2.5px solid var(--ink);outline-offset:2px}#pick button:disabled{opacity:.4}
+#pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#pick button{min-height:46px;border:0;border-radius:14px;background:var(--card);font-size:14px;font-weight:600;line-height:1.15;padding:2px}#pick button[hidden]{display:none}
+
+.go.second{background:var(--line);color:var(--ink)}
+#who label,#who2 label,#who3 label{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 18px;border-top:1px solid var(--line);color:var(--mute)}#who label:first-child,#who2 label,#who3 label{border-top:0}#who input,#who2 input,#who3 input{flex:1;height:44px;border:0;background:none;color:var(--ink);font:600 17px Inter,Arial,sans-serif;text-align:right}
+#emo{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}#emo button{height:46px;border:0;border-radius:14px;background:var(--card);font-size:25px;padding:0}#emo [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-3px}
+.mini{display:block;flex:none;padding:4px 3px 5px;border-radius:11px;background:#060605;box-shadow:0 0 0 1.5px #9a9c9e}.mini canvas{display:block;width:39px;height:65px}.mini.big{align-self:center;padding:9px 6px 10px;border-radius:22px;box-shadow:0 0 0 2.5px #9a9c9e}.mini.big canvas{width:99px;height:165px}
+#ownerp,#alertp{padding:8px 18px 14px}
+#groupp{padding:8px 18px 14px}#gnone,#gon{display:flex;flex-direction:column;gap:12px;flex:1}#gnone[hidden],#gon[hidden]{display:none}#gnone .go,#gon .go{margin:0}#gpic{display:flex;justify-content:center;align-items:center;gap:22px;flex:1}
+#gpic b,.tag{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:3px solid var(--ink);font-size:20px;background:radial-gradient(var(--mute) 1px,transparent 1.4px) 0 0/6px 6px}#gpic .you,.tag.you{border:5px double var(--ink);background:radial-gradient(var(--ink) 0 26%,transparent 28%)}
+#riders div{display:flex;align-items:center;gap:12px;min-height:62px;padding:0 16px;border-top:1px solid var(--line)}#riders div:first-child{border-top:0}#riders span{font-weight:600;line-height:1.25}#riders small{display:block;font-size:14px;font-weight:400;color:var(--mute)}
+#riders input{width:46px;height:46px;flex:none;padding:0;text-align:center;border-radius:50%;border:2.500px solid var(--ink);background:radial-gradient(var(--mute) 1px,transparent 1.4px) 0 0/6px 6px;color:inherit;font:700 17px Inter,Arial,sans-serif;text-transform:uppercase}#riders input[aria-invalid=true]{border-color:#d0202c}#riders .tag{width:46px;height:46px;flex:none}
+#gmsg{margin:0 4px;font-size:15px;min-height:21px;color:var(--mute)}
+.pair{display:flex;gap:18px}.pair .set{flex-wrap:nowrap;gap:6px}.pair button{padding:0 11px;white-space:nowrap}
+#connect{text-align:center;justify-content:center;gap:22px}#connect svg{width:86px;margin:0 auto}#connect .go{margin:0}
+#call{position:absolute;left:12px;right:12px;top:46px;background:#1c1e1f;color:#fff;border-radius:20px;padding:12px 18px;display:flex;justify-content:space-between;font-weight:600;box-shadow:0 8px 24px #0006}#call span{font-weight:400;opacity:.8}
+.plain{border:0;background:none;min-height:44px;font-weight:600;color:var(--mute);flex:none}
+button:disabled{opacity:.35;cursor:default}
+#control{width:300px;flex:none;display:grid;gap:18px}
+#control h2{font-size:15px;font-weight:600;margin:0 0 8px}
+.set{display:flex;flex-wrap:wrap;gap:8px}.set button{min-height:44px;padding:0 15px;border:1px solid var(--mute);border-radius:14px;background:none;font-size:16px;font-weight:500}
+.set [aria-pressed=true]{background:var(--ink);color:var(--onink);border-color:var(--ink)}
+#phone{width:350px;height:724px;flex:none;background:var(--app);border:9px solid #050505;outline:2px solid #8b9094;border-radius:54px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.bar{display:flex;justify-content:space-between;font-size:15px;font-weight:600;padding:16px 28px 0}
+.app{flex:1;display:flex;flex-direction:column;padding:18px 18px 22px;gap:14px;overflow:auto}
+.app h2{font-size:32px;line-height:1.1;letter-spacing:-.02em;margin:0 4px}
+button{font:inherit;color:inherit;cursor:pointer}
+.list{background:var(--card);border-radius:20px;overflow:hidden}
+.list button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;padding:0 18px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-weight:500}
+.list button:first-child{border-top:0}.list i{width:20px;height:20px;border-radius:50%;border:2px solid var(--mute)}.list [aria-pressed=true] i{border:6px solid var(--ink)}
+.seg{display:flex;background:var(--line);border-radius:14px;padding:3px}.seg button{flex:1;min-height:42px;border:0;border-radius:11px;background:none;font-weight:500}.seg [aria-pressed=true]{background:var(--sel);font-weight:600}
+#signs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 6px;background:var(--card);border-radius:20px;padding:16px 8px}
+#signs button{border:0;background:none;padding:0;min-height:62px;font-size:13px;font-weight:500;line-height:1.2;border-radius:12px}#signs canvas{display:block;width:40px;height:40px;margin:0 auto 5px}#signs .past{opacity:.35}
+.go{margin-top:auto;min-height:56px;border:0;border-radius:18px;background:var(--ink);color:var(--onink);font-weight:600;font-size:19px;flex:none}
+.on{background:var(--ink);color:var(--onink);border-radius:20px;padding:16px 18px}.on b{display:block;font-size:30px;line-height:1.1;letter-spacing:-.02em}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
+:focus-visible{outline:3px solid #d0202c;outline-offset:2px}
+
+.ask{position:absolute;inset:0;background:#0009;display:grid;place-items:center}.ask div{width:270px;background:var(--card);border-radius:24px;padding:22px 16px 16px;text-align:center}.ask b{display:block;font-size:20px;margin-bottom:16px}
+.ask button{width:100%;min-height:48px;border-radius:14px;border:0;background:var(--line);font-weight:600;margin-top:8px}.ask .main{background:var(--ink);color:var(--onink)}
+[hidden]{display:none!important}
+.note{text-align:center;font-size:13px;color:var(--mute);margin:0;padding:8px 16px 24px}.note a{color:inherit}
+@media(max-width:1130px){main{flex-wrap:wrap}#control{width:min(706px,100%);order:3}}
+@media(max-width:760px){main{flex-direction:column;flex-wrap:nowrap;gap:20px;padding:16px 12px}#control{order:3;width:min(350px,100%)}#phone{width:min(350px,100%);order:2;height:640px}#body{width:180px}}
+@media(prefers-reduced-motion:reduce){#knob,#screen,#ring circle{transition:none}#ring.blink circle,#connect .dots.blink{animation:none}}
+/* Home */
+#nudge{gap:14px;padding:14px 18px 18px}#nudge h2{font-size:34px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.top span{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:var(--mute);margin-right:4px}.top i{width:9px;height:9px;border-radius:50%;background:var(--ink)}.top em{font-style:normal}.top .away i{background:none;border:2px solid var(--mute)}
+#goal{--g:#fff;background:var(--hero);color:#fff;border-radius:26px;padding:20px;display:grid;gap:14px}#goal b{font-size:29px;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere}#goal small{display:block;font-size:16px;font-weight:400;letter-spacing:0;margin-top:5px;color:#b4b8bb}
+#goal .big{min-height:58px;border:0;border-radius:18px;background:#fff;color:#111213;font-size:18px;font-weight:600}#goal .seg{background:#ffffff1f}#goal .seg button{color:#fff}#goal .seg [aria-pressed=true]{background:#fff;color:#111213}
+#goal .quiet{border:0;background:none;color:#fff;min-height:44px;font-weight:600;font-size:16px;margin:-6px 0 -8px}#goal>div{display:grid;gap:14px}
+#tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}#tiles button{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:128px;padding:16px;border:0;border-radius:24px;background:var(--card);text-align:left;font-size:18px;font-weight:600;line-height:1.2}#tiles small{display:block;margin-top:3px;font-size:14px;font-weight:400;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tiles button>span:last-child{width:100%}
+.art{display:flex;align-items:center;height:50px}.art svg{width:46px;height:46px}.art .line{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;width:38px}.art b{display:grid;place-items:center;width:40px;height:40px;margin-right:-5px;border-radius:50%;border:2.5px solid var(--ink);background:var(--card);font-size:14px}.art .mini{padding:3px 2px 4px;border-radius:8px}.art .mini canvas{width:27px;height:45px}
+.lights{background:var(--card);border-radius:24px;padding:14px 14px 14px 18px;display:grid;gap:10px}.lights h3{margin:0;font-size:18px;color:var(--ink)}.lights .seg{margin-left:-4px}
+.ends{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto}.ends button{min-height:52px;border:0;border-radius:18px;background:var(--line);font-size:16px;font-weight:600}
+.credit{margin:0;text-align:center;font-size:13px;color:var(--mute)}
+/* pairing and the device */
+@keyframes blink{50%{opacity:.08}}#ring.blink circle{opacity:1;filter:drop-shadow(0 0 .7px #fff);animation:blink 1s steps(1) infinite}#connect .dots{opacity:.3}#connect .dots.blink{opacity:1;animation:blink 1s steps(1) infinite}
+#connect .say{margin:-12px 0 0;color:var(--mute)}
+#close{text-align:left}#close button{min-height:64px;font-size:19px;font-weight:600;padding:0 20px}#close span{color:var(--mute);font-size:16px;font-weight:500}
+#pairp{gap:18px}#pairp h2{margin-top:6px}#code{width:100%;height:76px;border:0;border-radius:20px;background:var(--card);color:var(--ink);text-align:center;font:700 38px Inter,Arial,sans-serif;letter-spacing:.2em;padding-left:.2em}#code:focus-visible{outline:3px solid var(--ink);outline-offset:0}#code[aria-invalid=true]{outline:3px solid #d0202c}#pmsg{margin:0;text-align:center;min-height:24px}
+#devp{padding:8px 18px 18px}.block{background:var(--card);border-radius:24px;padding:18px;display:grid;gap:14px}.block b{display:block;font-size:20px;line-height:1.2}.block small{display:block;margin-top:3px;font-size:15px;color:var(--mute)}.block .row{display:flex;align-items:center;gap:16px}.block .row svg{width:42px;flex:none}
+.block button,#wipe0{min-height:54px;border:0;border-radius:16px;background:var(--line);font-size:17px;font-weight:600}.block .strong{background:var(--ink);color:var(--onink)}#wipe0{margin-top:auto;border-radius:18px;flex:none}
+#bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--ink);border-radius:5px}
+/* the app alone: a framed phone on a computer, the whole screen on a phone */
+html:not(.test) :is(#body,#control,.note){display:none!important}html:not(.test) main{min-height:100dvh;padding:16px}
+html:not(.test) #phone{width:390px;height:min(820px,calc(100dvh - 32px))}
+@media(max-width:600px){html:not(.test) body{background:var(--app)}html:not(.test) main{padding:0}html:not(.test) #phone{width:100%;height:100dvh;border:0;outline:0;border-radius:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}html:not(.test) .bar{display:none}}
+</style></head><body><h1 class="hide">Nudge app</h1><main>
+<div id="phone" role="group" aria-label="Phone app"><div class="bar"><span id="now"></span><span id="link"></span></div>
+<div class="app" id="connect"><svg viewBox="0 0 47 90" aria-hidden="true"><rect x="1" y="1" width="45" height="88" rx="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="23.5" cy="73" r="7.500" fill="currentColor"/><g class="dots" id="dots" fill="currentColor"><circle cx="23.50" cy="61.00" r=".9"/><circle cx="29.50" cy="62.61" r=".9"/><circle cx="33.89" cy="67.00" r=".9"/><circle cx="35.50" cy="73.00" r=".9"/><circle cx="33.89" cy="79.00" r=".9"/><circle cx="29.50" cy="83.39" r=".9"/><circle cx="23.50" cy="85.00" r=".9"/><circle cx="17.50" cy="83.39" r=".9"/><circle cx="13.11" cy="79.00" r=".9"/><circle cx="11.50" cy="73.00" r=".9"/><circle cx="13.11" cy="67.00" r=".9"/><circle cx="17.50" cy="62.61" r=".9"/></g></svg><h2 id="ctitle"></h2><p class="say" id="csay">10 seconds, until the lights blink</p><div class="list" id="close" role="group" aria-label="Nudges nearby"></div></div>
+<div class="app" id="pairp" hidden><div class="head"><button id="back7" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Pair</b></div><h2 id="pname"></h2>
+<input id="code" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="6 number code" aria-describedby="pmsg"><p id="pmsg" role="status"></p><p class="credit" id="ptest"></p></div>
+<div class="app" id="devp" hidden><div class="head"><button id="back6" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Manage device</b></div>
+<div class="block"><div class="row"><svg viewBox="0 0 47 90" aria-hidden="true"><rect x="1.500" y="1.500" width="44" height="87" rx="10" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="23.500" cy="73" r="8" fill="currentColor"/></svg><span><b><span id="dlink"></span></b><small>Only this phone can connect</small></span></div><button id="leave"></button></div>
+<div class="list" id="who3"><label>Name<input id="nname" maxlength="12" autocomplete="off" spellcheck="false" value="Nudge 27"></label></div>
+<div class="block"><span><b>Software</b><small id="dver" role="status"></small></span><div id="bar" hidden><i></i></div><button id="upd" class="strong">Update</button></div>
+<button id="wipe0">Reset Nudge</button></div>
+<div class="app" id="maps" hidden><div class="head"><button id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="mapn"></b></div>
+<svg id="pic" viewBox="0 0 332 280" role="img" aria-label="Route on the map"><g id="land"></g><path id="way"/><circle id="from" r="7"/><circle id="dest" r="9"/></svg>
+<div class="list" id="ride"></div><button class="go" id="start">Share to Nudge</button><p class="credit">Test map. Data © OpenStreetMap contributors</p></div>
+<div class="app" id="nudge" hidden><div class="top"><h2>Nudge</h2><span id="near"><i></i><em></em></span></div>
+<div id="goal"><div id="g0"><b>Where to?</b><button class="big" id="google">Choose in Google Maps</button></div>
+<div id="g1" hidden><b id="to1"></b><div class="seg" id="ridden" role="group" aria-label="Riding"></div><button class="big" id="begin">Start</button><button class="quiet" id="other">Another place</button></div>
+<div id="g2" hidden><b><span id="to"></span><small id="eta"></small></b><button class="big" id="stop">Stop</button></div></div>
+<div id="tiles"><button id="toDial"><span class="art"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="edge3" fill="currentColor"/><circle id="mark3" r="1.8" fill="#d0202c"/></svg></span><span>Dial<small id="dsay"></small></span></button>
+<button id="toOwner"><span class="art"><i class="mini"><canvas width="240" height="400" aria-hidden="true"></canvas></i></span><span>Lock screen<small id="osay"></small></span></button>
+<button id="toGroup"><span class="art" aria-hidden="true"><b>A1</b><b>AR</b><b>07</b></span><span>Group<small id="gsay"></small></span></button>
+<button id="toAlerts"><span class="art"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 16.500V11a6.500 6.500 0 0 1 13 0v5.500l1.500 2H4zM10 21.500h4"/></svg></span><span>Alerts<small id="asay"></small></span></button></div>
+<div class="lights"><h3 id="l3">Light</h3><div class="seg" id="light" role="group" aria-labelledby="l3"></div></div>
+<div class="ends"><button id="power">Turn off</button><button id="toDev">Manage device</button></div></div>
+<div class="app" id="dialp" hidden><div class="head"><button id="back2" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Dial</b></div>
+<div id="arc" role="group" aria-label="Dial"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="edge2" fill="var(--ink)"/><circle id="mark" r="1.3" fill="#d0202c"/></svg></div>
+<div id="two"><button id="less">Remove</button><button id="more">Add</button></div><div id="pick" role="group" aria-label="Screens to add"></div>
+<h3 id="l11">First screen</h3><div class="seg" id="first" role="group" aria-labelledby="l11"></div>
+<h3 id="l10">Press</h3><div class="seg" id="press" role="group" aria-labelledby="l10"></div></div>
+<div class="app" id="groupp" hidden><div class="head"><button id="back3" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Group</b></div>
+<div id="gnone"><div id="gpic" aria-hidden="true"><b>A1</b><b class="you"></b><b>AR</b></div><button class="go" id="gstart">Start a group</button><button class="go second" id="gjoin">Join a group</button></div>
+<div id="gon"><div class="list" id="riders"></div><p id="gmsg" role="status"></p><button class="go second" id="invite">Invite</button><button class="plain" id="gstop">Leave group</button></div></div>
+<div class="app" id="alertp" hidden><div class="head"><button id="back4" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Alerts</b></div>
+<div class="list" id="show" role="group" aria-label="Alerts"></div></div>
+<div class="app" id="ownerp" hidden><div class="head"><button id="back5" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Lock screen</b></div>
+<i class="mini big"><canvas width="240" height="400" role="img" aria-label="Lock screen preview"></canvas></i>
+<div class="list" id="who"><label>Name<input id="oname" maxlength="32" autocomplete="off" value="Your Name"></label><label>Phone<input id="ophone" maxlength="17" inputmode="tel" autocomplete="off" value="00000 00000"></label></div>
+<h3 id="l13">Emoji</h3><div id="emo" role="group" aria-labelledby="l13"></div><div class="list" id="who2"><label>Other emoji<input id="oemo" autocomplete="off" aria-label="Other emoji, up to 3"></label></div>
+<div class="list"><button id="oshow" role="switch" aria-checked="true">Show when off<i></i></button></div></div>
+<div id="call" role="status" hidden><b>Anna</b><span id="callk"></span></div>
+<div id="ask" class="ask" role="alertdialog" aria-labelledby="no" hidden><div><b id="no"></b><button class="main" id="stay">Do not ride</button><button id="go">Start anyway</button></div></div>
+<div id="wipe" class="ask" role="alertdialog" aria-labelledby="wt" hidden><div><b id="wt">Reset Nudge?</b><button class="main" id="keep">Cancel</button><button id="erase">Reset</button></div></div></div>
+<div id="body">
+<svg viewBox="-1.5 -2.2 50 95" aria-hidden="true"><defs><linearGradient id="al" x1="0" x2="1"><stop offset="0" stop-color="#8f9396"/><stop offset=".12" stop-color="#d5d7d9"/><stop offset=".88" stop-color="#c3c6c8"/><stop offset="1" stop-color="#808487"/></linearGradient><linearGradient id="kn" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#dfe1e2"/><stop offset="1" stop-color="#a4a8ab"/></linearGradient><linearGradient id="dish" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#74797c"/><stop offset="1" stop-color="#eceeef"/></linearGradient></defs>
+<rect x="-1.5" y="-2.2" width="50" height="95" rx="8" fill="url(#al)"/><g id="front"><rect x="-.5" y="-1.2" width="48" height="93" rx="7" fill="#ebecec"/></g><rect x="2.6" y="4.9" width="41.8" height="60.2" rx=".8" fill="#060605"/><g fill="#060605"><circle cx="23.50" cy="67.80" r=".95"/><circle cx="28.70" cy="69.19" r=".95"/><circle cx="32.51" cy="73.00" r=".95"/><circle cx="33.90" cy="78.20" r=".95"/><circle cx="32.51" cy="83.40" r=".95"/><circle cx="28.70" cy="87.21" r=".95"/><circle cx="23.50" cy="88.60" r=".95"/><circle cx="18.30" cy="87.21" r=".95"/><circle cx="14.49" cy="83.40" r=".95"/><circle cx="13.10" cy="78.20" r=".95"/><circle cx="14.49" cy="73.00" r=".95"/><circle cx="18.30" cy="69.19" r=".95"/></g>
+
+<circle cx="23.5" cy="78.2" r="7.95" fill="#000"/><g id="ring" fill="#fff"><circle cx="23.50" cy="67.80" r=".5"/><circle cx="28.70" cy="69.19" r=".5"/><circle cx="32.51" cy="73.00" r=".5"/><circle cx="33.90" cy="78.20" r=".5"/><circle cx="32.51" cy="83.40" r=".5"/><circle cx="28.70" cy="87.21" r=".5"/><circle cx="23.50" cy="88.60" r=".5"/><circle cx="18.30" cy="87.21" r=".5"/><circle cx="14.49" cy="83.40" r=".5"/><circle cx="13.10" cy="78.20" r=".5"/><circle cx="14.49" cy="73.00" r=".5"/><circle cx="18.30" cy="69.19" r=".5"/></g><g id="knob" style="transform-origin:23.5px 78.2px"><path id="edge" fill="url(#kn)"/><circle cx="23.5" cy="76.3" r="3.7" fill="url(#dish)"/><rect x="23.1" y="71.3" width=".8" height="1.5" rx=".3" fill="#d0202c"/></g></svg>
+<canvas id="screen" width="240" height="400" role="img" aria-label="Nudge screen"></canvas>
+<button id="dial" type="button" aria-label="Dial: drag to turn, press for light, hold to turn off"></button>
+</div>
+
+<div id="control">
+<div id="trip" hidden><h2 id="l8">Ride</h2><input type="range" id="seek" min="0" value="0" aria-label="Place on the ride"><div id="signs" role="group" aria-label="Warnings on this ride"></div></div>
+<div class="pair"><div><h2 id="l9">Start time</h2><div class="set" id="time" role="group" aria-labelledby="l9"></div></div>
+<div><h2 id="l7">Outside</h2><div class="set" id="out" role="group" aria-labelledby="l7"></div></div></div>
+<div><h2 id="l4">Make it happen</h2><div class="set" id="alert" role="group" aria-labelledby="l4"></div></div>
+<div id="friends" hidden><h2 id="l12">Adam</h2><div class="set" id="anil" role="group" aria-labelledby="l12"></div></div>
+<div><h2 id="l5">What if</h2><div class="set" id="state" role="group" aria-labelledby="l5"></div></div>
+</div>
+</main><p class="note">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. The map app is a simple picture; riders and traffic are made up. Not for planning a ride.</p>
+<script src="trip-map.js"></script><script src="virtual-check-data.js"></script><script>
+const $=i=>document.getElementById(i),R=SIGNS.rides,S={trip:0,late:0,view:0,step:0,on:false,play:true,dial:["arrow","map","trip"],road:0,next:0,place:false,bike:0,paired:false,away:false,code:"",miss:0,mine:true,name:"Nudge 27",pairing:false,long:false,joining:false,ver:"1.0",upd:-1,group:false,sleep:false,emo:['\u{1F600}'],show:true,far:false,lost:false,alert:-1,state:1,linked:false,page:0,light:0,hold:0,pick:false,press:false,night:false,off:new Set()};
+const ctx=$('screen').getContext('2d'),img=ctx.createImageData(240,400),px=new Uint32Array(img.data.buffer),bytes=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const base=[],total=R.reduce((a,r,i)=>(base[i]=a,a+r.steps),0);
+let frames,index;const ride=()=>S.trip*2+S.late,bit=(o,x,y)=>frames[o+x*50+((399-y)>>3)]>>(7-((399-y)&7))&1;
+const clock=m=>((m/60|0)+11)%12+1+':'+String(m%60).padStart(2,'0');
+const WAY=[[[62,240],[65,238],[67,232],[69,229],[71,228],[73,227],[74,225],[77,214],[79,208],[81,205],[81,201],[85,192],[88,189],[91,190],[94,189],[97,190],[100,191],[102,188],[106,188],[106,190],[108,189],[110,190],[114,192],[119,195],[120,195],[121,196],[123,198],[125,199],[126,198],[128,199],[133,201],[137,204],[141,202],[143,201],[148,204],[150,205],[151,205],[155,206],[159,205],[161,204],[163,205],[166,210],[169,209],[170,207],[170,204],[169,197],[174,191],[175,189],[177,184],[179,177],[180,172],[179,167],[178,164],[178,159],[177,156],[177,152],[179,151],[179,149],[180,143],[181,140],[182,138],[184,137],[183,135],[181,131],[180,127],[179,125],[176,126],[175,127],[176,125],[180,119],[180,117],[185,112],[187,108],[186,103],[182,99],[182,93],[179,88],[176,83],[172,84],[175,83],[176,82],[178,80],[178,78],[182,78],[185,78],[186,78],[188,79],[190,76],[193,75],[198,74],[205,76],[208,78],[212,79],[219,81],[221,80],[221,79],[226,79],[229,81],[231,82],[234,82],[233,83],[235,84],[235,85],[236,87],[235,88],[237,89],[241,90],[241,91],[242,89],[243,85],[244,83],[245,83],[248,84],[250,84],[253,83],[253,82],[256,81],[257,79],[260,78],[264,77],[266,76],[268,74],[269,72],[270,70],[267,68],[262,64],[262,63],[261,58],[263,55],[265,54],[265,50],[266,47],[267,42],[266,41],[268,40],[268,40]],[[41,157],[54,164],[66,172],[75,186],[83,190],[89,199],[94,199],[96,201],[102,202],[106,208],[106,213],[111,217],[117,220],[124,224],[128,230],[133,229],[135,235],[140,232],[150,233],[154,228],[158,228],[158,227],[156,225],[161,224],[162,222],[164,219],[159,215],[156,218],[157,216],[158,211],[164,214],[167,215],[171,217],[174,215],[181,216],[188,217],[195,219],[201,219],[205,221],[208,217],[217,214],[221,211],[231,210],[234,216],[232,217],[233,220],[235,223],[236,225],[240,221],[244,223],[250,223],[255,223],[259,223],[257,221],[261,218],[260,216],[260,211],[264,205],[266,204],[265,195],[265,191],[266,187],[270,188],[274,189],[272,185],[272,185],[275,178],[278,173],[280,174],[282,174],[284,174],[284,166],[281,162],[280,156],[279,155],[281,147],[282,140],[283,135],[283,132],[282,132],[279,128],[279,123],[276,121],[273,118],[271,115],[275,114],[281,113],[284,113],[283,109],[282,104],[277,99],[272,94],[267,93],[266,88],[270,83],[275,81],[279,80],[288,76],[288,74],[286,70],[291,66],[289,62],[287,58],[286,52],[287,45]],[[41,96],[42,96],[43,96],[44,96],[44,96],[45,95],[46,96],[47,96],[48,96],[49,95],[52,96],[55,97],[55,97],[59,96],[61,96],[65,98],[67,99],[69,100],[70,101],[72,101],[73,100],[79,100],[81,98],[83,97],[85,96],[86,96],[89,96],[97,95],[101,95],[103,95],[111,97],[117,97],[119,97],[120,96],[120,96],[122,96],[122,96],[123,96],[124,98],[124,99],[126,100],[130,102],[132,103],[135,104],[139,103],[147,103],[152,101],[154,101],[156,101],[160,100],[161,101],[165,106],[165,107],[166,109],[168,110],[169,113],[170,115],[172,117],[174,120],[175,121],[177,121],[182,124],[184,125],[187,126],[192,129],[196,132],[199,134],[200,134],[203,134],[204,135],[207,136],[209,138],[212,142],[216,145],[217,146],[218,146],[219,148],[221,150],[224,151],[228,154],[232,156],[233,156],[236,159],[240,164],[242,167],[246,172],[250,176],[252,177],[254,178],[256,179],[257,180],[261,183],[263,184],[267,183],[272,183],[273,183],[277,185],[280,185],[283,185],[285,185],[287,183],[290,181],[290,181],[291,182],[291,182],[291,182]]];
+const ALL={map:'Map',trip:'Trip',group:'Group',speed:'Speed',compass:'Compass',fuel:'Fuel',bike:'My bike'},COL={map:1,trip:2},label=id=>id==='arrow'?S.road?'Road ahead':'Arrow':ALL[id];
+const cur=()=>S.dial[S.view],main=()=>cur()==='arrow'?S.road*3:COL[cur()]??0,angle=i=>[[],[0],[-30,30],[-60,0,60],[-60,-30,30,60],[-60,-30,0,30,60]][S.dial.length][i]; // spread evenly by how many screens there are, each at one of the 12 lights
+// four ideas for the dial, drawn here; the next turn below them is Nudge's own picture
+const P='#fff',word=(c,t,y,z)=>{c.font=`${z>40?700:600} ${z}px Inter,Arial,sans-serif`;c.fillText(t,14,y)};
+const way=()=>{const w=WAY[S.trip],l=w.map((q,i)=>i?Math.hypot(q[0]-w[i-1][0],q[1]-w[i-1][1]):0),t=l.reduce((a,b)=>a+b),n=R[ride()].steps;let go=t*S.step/n,i=1;while(i<w.length-1&&go>l[i])go-=l[i++];
+ const a=w[i-1],b=w[Math.min(i+2,w.length-1)],e=w.at(-1);return{km:Math.hypot(e[0]-a[0],e[1]-a[1])/t*n*.2,turn:Math.atan2(e[0]-a[0],a[1]-e[1])-Math.atan2(b[0]-a[0],a[1]-b[1])}};
+const needle=(c,a)=>{c.lineWidth=5;c.beginPath();c.arc(120,100,76,0,7);c.stroke();c.save();c.translate(120,100);c.rotate(a);c.lineWidth=8;c.beginPath();[[0,-47],[33,33],[0,18],[-33,33]].forEach(q=>c.lineTo(...q));c.closePath();c.fill();c.stroke();c.restore()};
+const DRAW={speed(c){word(c,'25',170,150);word(c,'km/h',222,36)},compass(c){const w=way();needle(c,w.turn);word(c,(w.km<10?w.km.toFixed(1):Math.round(w.km))+' km',246,58);word(c,'Straight line',284,24)},
+ bike(c){needle(c,-.9);word(c,'240 m',246,58);word(c,'To your bike',284,24)},
+ fuel(c){c.lineWidth=11;c.beginPath();c.roundRect(24,34,56,84,12);c.stroke();c.beginPath();c.moveTo(40,60);c.lineTo(64,60);c.stroke();c.lineWidth=9;c.beginPath();[[80,82],[94,82],[102,92],[102,102],[112,108],[120,100],[120,62],[104,44]].forEach(q=>c.lineTo(...q));c.stroke();word(c,'1.2 km',200,58);word(c,'Next fuel',244,30)}};
+// the small pictures of the lock screen in the app
+let miniKey='';
+function minis(){const k=[$('oname').value,$('ophone').value,S.emo,S.show].join('|');if(k===miniKey)return;miniKey=k;$('osay').textContent=S.show?$('oname').value.trim()||'No name':'Off';
+ const m=new ImageData(240,400);owner(new Uint32Array(m.data.buffer));document.querySelectorAll('.mini canvas').forEach(c=>c.getContext('2d').putImageData(m,0,0))}
+// off: the owner's card stays on the screen. Any emoji becomes one colour, with fine dots for the shades
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function owner(px){px.fill(0xff060605);if(!S.show)return;const cv=document.createElement('canvas');cv.width=240;cv.height=400;const c=cv.getContext('2d',{willReadFrequently:true}),n=S.emo.length;c.fillStyle='#fff';
+ const name=$('oname').value.trim(),phone=$('ophone').value.trim(),F=(z,w)=>c.font=`${w} ${z}px Inter,Arial,sans-serif`;
+ // the name takes one line if it fits, else two
+ let z=46,lines;for(;z>20;z-=2){F(z,700);const w=name.split(/\s+/),fits=t=>c.measureText(t).width<=212;lines=[];for(const q of w){const l=lines.length-1;if(l>=0&&fits(lines[l]+' '+q))lines[l]+=' '+q;else lines.push(q)}if(lines.length<3&&lines.every(fits))break}
+ let y=n?212:120;for(const t of lines){c.fillText(t,14,y);y+=z*1.08}
+ if(phone){y=Math.max(y+14,300);F(20,500);c.fillText('If found, call',14,y);let q=34;do F(q,700);while(c.measureText(phone).width>212&&--q>16);c.fillText(phone,14,y+36)}
+ let d=c.getImageData(0,0,240,400).data;for(let i=0;i<96000;i++)if(d[i*4+3]>110)px[i]=0xffd8e2df;
+ if(n){c.clearRect(0,0,240,400);const e=[0,120,96,66][n];c.font=`${e}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;c.textBaseline='middle';S.emo.forEach((g,i)=>{const w=c.measureText(g).width;c.fillText(g,8+i*(224/n),90,Math.min(w,224/n))});
+  d=c.getImageData(0,0,240,400).data;for(let y=0;y<170;y++)for(let x=0;x<240;x++){const i=y*240+x,a=d[i*4+3];if(a<128)continue;const l=(d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11)/255;if((l-.2)*1.35>(BAYER[(y&3)*4+(x&3)]+.5)/16)px[i]=0xffd8e2df}}}
+// the full map and the group map, from trip-map.js. Warning icons are cut from Nudge's own alerts
+const cuts={};
+const icon=w=>{if(cuts[w])return cuts[w];for(let i=0;i<R.length;i++){const b=R[i].big.find(q=>q[1]===w);if(!b)continue;const cv=document.createElement('canvas');cv.width=cv.height=112;const c=cv.getContext('2d'),o=index[(base[i]+b[0])*11]*12000;c.fillStyle='#000';for(let y=0;y<112;y++)for(let x=0;x<112;x++)if(bit(o,x+10,y+14))c.fillRect(x,y,1,1);return cuts[w]=cv}};
+const FR=[{name:'Anna',tag:'A1',d:450},{name:'Arun',tag:'AR',d:200},{name:'Adam',tag:'07',d:-250},{name:'Meera',tag:'M',d:-450}];let joined=3;
+const riders=()=>{const g=S.step;return FR.slice(0,joined).map((f,i)=>({...f,d:i===2&&S.far?-1200:f.d+Math.round(Math.sin(g/3+i*2)*3)*10,lost:i===2&&S.lost}))};
+const full=id=>{const r=R[ride()],T=TRIPS[S.trip],gone=S.step*200,now=r.start+Math.floor(gone/7/60);
+ return id==='group'?groupMap(T,{gone,now,riders:riders()}):tripMap(T,{gone,now,arrive:(r.start+Math.round(T.total/7/60))%1440,min:Math.max(1,Math.round((T.total-gone)/7/60)),icon})};
+function idea(id){const cv=document.createElement('canvas');cv.width=240;cv.height=264;const c=cv.getContext('2d',{willReadFrequently:true});c.fillStyle=c.strokeStyle=P;c.lineCap=c.lineJoin='round';c.translate(3,0);c.scale(.85,.85);DRAW[id](c);const d=c.getImageData(0,0,240,264).data;for(let i=0;i<63360;i++)px[i]=d[i*4+3]>110?0xffd8e2df:0xff060605}
+const at=(col,s=S.step)=>(base[ride()]+s)*11+col;
+function draw(){if(!frames)return;const r=R[ride()],live=S.linked&&!S.away,o=index[live&&S.on&&!S.state?at(S.alert>=0?4+S.alert:main()):total*11+(live?S.state:1)]*12000;
+ for(let y=0;y<400;y++)for(let x=0;x<240;x++)px[y*240+x]=bit(o,x,y)?0xffd8e2df:0xff060605;
+ const id=cur();
+ if(live&&S.on&&!S.state&&S.alert<0&&(DRAW[id]||id==='map'||id==='group')&&index[at(1)]!==index[at(0)]&&!r.big.some(([b])=>S.step===b||S.step===b+1)){const q=index[at(4)]*12000;for(let y=264;y<400;y++)for(let x=0;x<240;x++)px[y*240+x]=bit(q,x,y)?0xffd8e2df:0xff060605;if(DRAW[id])idea(id);else{const m=full(id);for(let i=0;i<96000;i++)px[i]=m[i]?0xffd8e2df:0xff060605}}
+ if(S.upd>=0)board('Updating',S.upd+'%',S.upd);else if(S.long)board('Keep holding','Pairing');else if(S.page===7&&S.mine)board('Code',S.code.slice(0,3)+' '+S.code.slice(3));else if(S.pairing)board('Pairing',S.name);else if(!S.linked&&!S.sleep)board('To pair','Hold the dial');else if(S.sleep||S.page===5)owner(px);else if(S.press)lamp();{const at=S.dial.map((_,i)=>(angle(i)/30+12)%12),pick=S.pick&&!S.hold&&!S.sleep;[...$('ring').children].forEach((c,i)=>{c.classList.toggle('on',i<S.hold||pick&&at[S.view]===i);c.classList.toggle('some',!!pick&&at.includes(i)&&at[S.view]!==i)})}
+ $('ring').classList.toggle('blink',S.pairing);$('dots').classList.toggle('blink',S.pairing);$('close').hidden=!S.pairing;$('csay').hidden=S.pairing;$('ctitle').textContent=S.pairing?'Choose your Nudge':'Hold the dial';$('close').firstChild.firstChild.textContent=S.name;
+ ctx.putImageData(img,0,0);dialNow();$('seek').value=S.step;$('knob').style.transform=`rotate(${angle(S.view)}deg)`;
+ document.body.classList.toggle('night',S.night);document.body.classList.toggle('lit',glow()===2);document.body.classList.toggle('low',glow()===1);
+ {const t=S.upd>=0?'Updating':S.joining&&!S.sleep?'Connecting':S.sleep?'Nudge is off':!S.away&&S.state!==2?'Connected':'Not connected';$('link').textContent=document.documentElement.classList.contains('test')&&S.linked?t:'';$('near').lastChild.textContent=t;$('near').className=t==='Connected'?'':'away'}
+ $('connect').hidden=S.linked||S.page===7;$('pairp').hidden=S.page!==7;$('devp').hidden=!S.linked||S.page!==8;deviceNow();$('maps').hidden=!S.linked||!S.page||S.page>2;$('dialp').hidden=!S.linked||S.page!==3;$('groupp').hidden=!S.linked||S.page!==4;$('ownerp').hidden=!S.linked||S.page!==5;$('alertp').hidden=!S.linked||S.page!==6;$('power').disabled=S.away&&!S.sleep||S.upd>=0;[...$('light').children].forEach(b=>b.disabled=S.away||S.sleep||S.upd>=0);$('begin').disabled=S.upd>=0;$('power').textContent=S.sleep?'Turn on':'Turn off';minis();[...$('emo').children].forEach(b=>b.setAttribute('aria-pressed',S.emo.includes(b.textContent)));groupNow();$('nudge').hidden=!S.linked||!!S.page;
+ $('g0').hidden=S.on||S.place;$('g1').hidden=S.on||!S.place;$('g2').hidden=$('trip').hidden=!S.on;$('to1').textContent=PLACES[S.trip];$('eta').textContent='Arrive '+clock((r.start+Math.round(TRIPS[S.trip].total/7/60))%1440);$('asay').textContent=S.off.size>3?'Off':S.off.size?4-S.off.size+' of 4':'All on';$('dsay').textContent=S.dial.map((id,i)=>i?ALL[id]:S.road?'Road':'Arrow').join(', ');$('mapn').textContent='Google Maps';
+ $('now').textContent=clock(r.start+Math.floor((S.on?S.step:0)*200/7/60));
+ const w=WAY[S.trip];$('way').setAttribute('d','M'+w.map(q=>q.join(' ')).join('L'));for(const[id,q]of[['from',w[0]],['dest',w.at(-1)]]){$(id).setAttribute('cx',q[0]);$(id).setAttribute('cy',q[1])}
+ for(const[id,v]of[['ride',S.trip],['time',S.late],['ridden',S.bike],['press',S.next],['first',S.road],['alert',S.alert],['state',S.state-2],['light',S.light],['out',+S.night]])[...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===v));
+ [...$('signs').children].forEach((b,i)=>b.classList.toggle('past',S.on&&r.big[i][0]<S.step-1))}
+const add=(id,t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;$(id).append(b);return b};
+const signs=$('signs');$('land').innerHTML='<path d="M-10 60C80 90 90 10 345 40M40 290C60 200 150 190 170-10M-10 210C120 170 220 260 345 190M260 290C240 200 300 120 280-10"/>';
+// the icons are cut from Nudge's own pictures
+function icons(){const r=R[ride()];signs.replaceChildren();const seen=new Set();r.big.forEach(([s,w])=>{if(!S.on&&seen.has(w)){const h=document.createElement('button');h.hidden=true;signs.append(h);return}seen.add(w);
+  const b=add('signs',w,()=>{if(!S.on)return;S.play=false;S.step=s;S.alert=-1;S.state=0;draw()}),c=document.createElement('canvas');c.width=c.height=112;const g=c.getContext('2d'),o=index[at(0,s)]*12000;
+  g.fillStyle=getComputedStyle($('phone')).color;for(let y=0;y<112;y++)for(let x=0;x<112;x++)if(bit(o,x+10,y+14))g.fillRect(x,y,1,1);b.prepend(c)});draw()}
+function show(on){S.on=on;S.step=0;S.alert=-1;S.state=0;S.play=true;$('call').hidden=true;$('ask').hidden=true;$('to').textContent=PLACES[S.trip];$('seek').max=R[ride()].steps-1;S.page=S.page>2&&on?S.page:0;icons()}
+const PLACES=['Angamoozhy','Gavi','Kozhencherry'];['Scooter','Bicycle'].forEach((t,i)=>add('ridden',t,()=>{S.bike=i;draw()}));
+PLACES.forEach((t,i)=>{const b=add('ride',t,()=>{S.trip=i;icons()});b.append(document.createElement('i'))});
+['8 am','5 pm'].forEach((t,i)=>add('time',t,()=>{S.late=i;const on=S.on;on?show(true):icons()}));
+const begin=()=>{show(true);if(innerWidth<=760&&document.documentElement.classList.contains('test'))$('body').scrollIntoView({block:'start'})};
+$('start').onclick=()=>{S.place=true;S.page=0;draw()};$('other').onclick=()=>{S.page=1;draw()};
+$('begin').onclick=()=>{S.away=S.joining=false;S.sleep=false;const n=R[ride()].no;if(n){$('no').textContent=n;$('ask').hidden=false;$('stay').focus()}else begin()};
+$('stay').onclick=()=>show(false);$('go').onclick=()=>begin();$('stop').onclick=()=>{S.place=false;S.light=0;S.press=false;show(false)};
+$('seek').oninput=e=>{S.sleep=false;S.play=false;S.step=+e.target.value;S.alert=-1;S.state=0;draw()};
+// turning, alerts and what-ifs need a ride, so they start one
+const riding=f=>{S.sleep=false;if(S.page===5)S.page=0;if(!S.linked)pair();S.away=S.joining=false;S.long=false;if(S.upd>=0)return;if(!S.on){S.place=true;$('begin').click()}if(S.on)f()};
+// turning the dial: the light of the chosen screen is bright and the others are dim, then all go off
+let pickOff;const turn=v=>S.upd>=0||!S.linked?0:(document.documentElement.classList.contains('test')?riding:f=>{f();draw()})(()=>{S.pick=true;clearTimeout(pickOff);pickOff=setTimeout(()=>{S.pick=false;draw()},1500);S.view=Math.max(0,Math.min(S.dial.length-1,v));S.alert=-1;S.state=0;clear();draw()});
+// right at a turn the arrow hides everything else, so go on to where the change can be seen
+const clear=()=>{const c=S.alert>=0?4+S.alert:DRAW[cur()]||cur()==='group'?1:main();if(c)while(S.step<R[ride()].steps-1&&index[at(c)]===index[at(0)])S.step++};
+let alertOff,lightOff;
+const glow=()=>!S.linked||S.away||S.sleep||S.upd>=0?0:S.light?S.light-1:+S.night;
+// light: 0 Auto, 1 Off, 2 Low, 3 High. A press steps the light by hand and it stays there; Auto comes back when the ride stops or Nudge is turned off
+const light=()=>{S.light=S.light?S.light%3+1:glow()?1:2;S.press=true;draw();clearTimeout(lightOff);lightOff=setTimeout(()=>{S.press=false;draw()},1500)};
+function lamp(){const cv=document.createElement('canvas');cv.width=240;cv.height=400;const c=cv.getContext('2d',{willReadFrequently:true}),n=glow();c.fillStyle='#000';c.fillRect(0,322,240,78);c.fillStyle=c.strokeStyle='#fff';c.beginPath();c.roundRect(24,328,192,56,28);c.fill();c.fillStyle=c.strokeStyle='#000';c.lineWidth=3.5;c.lineCap='round';
+ c.beginPath();c.arc(58,356,n===2?8:6.5,0,7);n?c.fill():c.stroke();if(n)for(let i=0;i<8;i++){const a=i*Math.PI/4,q=n===2?18:14;c.beginPath();c.moveTo(58+Math.cos(a)*12.5,356+Math.sin(a)*12.5);c.lineTo(58+Math.cos(a)*q,356+Math.sin(a)*q);c.stroke()}
+ c.font='700 27px Inter,Arial,sans-serif';c.fillText(['Off','Low','High'][n],90,366);const d=c.getImageData(0,322,240,78).data;for(let i=0;i<18720;i++)px[322*240+i]=d[i*4]>110?0xffd8e2df:0xff060605}
+
+// the dial shows the screens in order. Remove takes off the chosen one, Add puts a new one right after it. Drag one onto another to swap them. Arrow always stays first
+let slid=false;
+function slide(b,i){let from=null,to=0;const all=()=>[...$('arc').querySelectorAll('button')];
+ b.onpointerdown=e=>{from=[e.clientX,e.clientY];to=0;slid=false;b.setPointerCapture(e.pointerId)};
+ b.onpointermove=e=>{if(!from)return;const x=e.clientX-from[0],y=e.clientY-from[1];if(!slid&&Math.hypot(x,y)<8)return;slid=true;b.classList.add('drag');b.style.transform=`translate(calc(-50% + ${x}px),calc(-50% + ${y}px))`;
+  to=0;let near=48;all().forEach((q,j)=>{if(!j||j===i)return;const a=q.getBoundingClientRect(),d=Math.hypot(a.x+a.width/2-e.clientX,a.y+a.height/2-e.clientY);if(d<near){near=d;to=j}});all().forEach((q,j)=>q.classList.toggle('over',!!to&&j===to))};
+ const end=ok=>{if(!from)return;from=null;b.classList.remove('drag');b.style.transform='';all().forEach(q=>q.classList.remove('over'));if(slid)setTimeout(()=>slid=false);if(!ok||!slid||!to)return;
+  [S.dial[i],S.dial[to]]=[S.dial[to],S.dial[i]];turn(to)};
+ b.onpointerup=()=>end(true);b.onpointercancel=()=>end(false)}
+let shown='';
+function dialNow(){const k=S.dial.join()+S.road;if(k!==shown){shown=k;const n=S.dial.length;$('arc').querySelectorAll('button').forEach(b=>b.remove());
+  S.dial.forEach((id,i)=>{const b=add('arc',id==='arrow'&&S.road?'Road':label(id),()=>{if(!slid)turn(i)}),[x,y]=[[15,114],[25,62],[50,22],[75,62],[85,114]][angle(i)/30+2];b.style.left=x+'%';b.style.top=y+'px';if(i)slide(b,i)});
+  }
+ $('arc').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===S.view));
+ [...$('pick').children].forEach((b,k)=>{const id=PICK[k],on=S.dial.includes(id);b.hidden=on||id==='group'&&!S.group;b.disabled=S.dial.length>4});
+ $('less').disabled=!S.view;$('more').disabled=S.dial.length>4;
+ const a=angle(S.view)*Math.PI/180;for(const m of['mark','mark3']){$(m).setAttribute('cx',12+Math.sin(a)*6);$(m).setAttribute('cy',12-Math.cos(a)*6)}}
+
+
+
+const PICK=Object.keys(ALL);
+const put=id=>{S.dial.splice(S.view+1,0,id);turn(S.view+1)};PICK.forEach(id=>add('pick',ALL[id],()=>put(id)));
+$('less').onclick=()=>{S.dial.splice(S.view,1);turn(S.view-1)};$('more').onclick=()=>put(PICK.find(id=>!S.dial.includes(id)&&(id!=='group'||S.group)));
+{let p='';for(let j=0;j<=160;j++){const a=j/80*Math.PI,r=10.6-.6*Math.cos(a*6);p+=(j?'L':'M')+(12+Math.cos(a)*r).toFixed(2)+' '+(12+Math.sin(a)*r).toFixed(2)}$('edge2').setAttribute('d',p+'Z');$('edge3').setAttribute('d',p+'Z')}
+// the first position always shows the next turn, as an arrow or as the road ahead
+['Arrow','Road ahead'].forEach((t,i)=>add('first',t,()=>{S.road=i;turn(0)}));
+['Light','Next screen'].forEach((t,i)=>add('press',t,()=>{S.next=i;draw()}));
+// the group: friends, their tags and where they are
+const say=r=>r.lost?'No signal':far1(Math.abs(r.d))+(r.d>0?' ahead':' behind'),far1=d=>d>=1000?(d/1000).toFixed(1)+' km':d+' m';
+function groupNow(){$('gnone').hidden=S.group;$('gon').hidden=$('friends').hidden=!S.group;$('gsay').textContent=S.group?joined+1+' riders':'Ride together';$('invite').disabled=joined>3;
+ [...$('anil').children].forEach((b,i)=>b.setAttribute('aria-pressed',i?S.lost:S.far));
+ if(S.group)riders().forEach((r,i)=>{const e=$('riders').children[i+1];if(e)e.querySelector('small').textContent=S.on?say(r):'Joined'})}
+function list(){$('riders').innerHTML='<div><i class="tag you"></i><span>You</span></div>'+FR.slice(0,joined).map(f=>`<div><input maxlength="2" autocomplete="off" spellcheck="false" aria-label="Tag for ${f.name}" value="${f.tag}"><span>${f.name}<small></small></span></div>`).join('');
+ const box=[...$('riders').querySelectorAll('input')];box.forEach(b=>b.oninput=()=>{b.value=b.value.toUpperCase().replace(/[^A-Z0-9]/g,'');const v=box.map(q=>q.value),bad=v.map((k,i)=>!k||v.some((o,j)=>j!==i&&o===k));box.forEach((q,i)=>{q.setAttribute('aria-invalid',bad[i]);if(!bad[i])FR[i].tag=v[i]});$('gmsg').textContent=v.includes('')?'Add a tag':bad.includes(true)?'Tag already used':'';draw()});$('gmsg').textContent=''}
+const meet=()=>{S.group=true;joined=3;list();if(!S.dial.includes('group')){if(S.dial.length>4)S.dial.pop();S.dial.push('group')}draw();turn(S.dial.indexOf('group'))};
+$('gstart').onclick=$('gjoin').onclick=meet;$('invite').onclick=async()=>{joined=4;list();draw();if(!document.querySelector('link[rel=manifest]'))return;
+ const url=new URL('join.html',location.href).href;try{if(navigator.share)await navigator.share({title:'Ride with me',url});else{await navigator.clipboard.writeText(url);$('gmsg').textContent='Link copied'}}catch{}};
+// arriving from the join page: connect and open the group with your tag
+const arrive=()=>{const t=/^#group=([A-Z0-9]{1,2})$/.exec(location.hash);if(!t)return;history.replaceState(null,'',location.pathname);pair();meet();S.page=4;{const y=$('riders').querySelector('.you');y.textContent=t[1];y.style.cssText='background:none;font:700 15px Inter,Arial,sans-serif'}draw()};
+$('gstop').onclick=()=>{S.group=S.far=S.lost=false;const j=S.dial.indexOf('group');if(j>0){S.dial.splice(j,1);if(S.dial.length<2)S.dial.push('map');if(S.view>=j)S.view--}draw()};
+add('anil','Falls behind',()=>{S.far=!S.far;S.lost=false;draw()});add('anil','No signal',()=>{S.lost=!S.lost;S.far=false;draw()});
+const power=on=>{S.sleep=!on;S.alert=-1;S.press=false;S.light=0;if(on&&S.linked)rejoin();else{S.joining=false;draw()}};
+$('power').onclick=()=>power(S.sleep);
+const EMO=['\u{1F600}','\u{1F60E}','\u{1F970}','\u{1F431}','\u{1F436}','\u{1F418}','\u{1F6B2}','\u{1F6F5}','\u{1F3CD}\uFE0F','\u2615','\u{1F33B}','\u2B50'];
+const split=t=>[...new Intl.Segmenter('en',{granularity:'grapheme'}).segment(t)].map(q=>q.segment).filter(q=>/\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(q)).slice(0,3);
+EMO.forEach(e=>add('emo',e,()=>{S.emo=S.emo.includes(e)?S.emo.filter(q=>q!==e):[...S.emo,e].slice(-3);$('oemo').value='';draw()}));
+$('oemo').oninput=e=>{S.emo=split(e.target.value);draw()};$('oname').oninput=$('ophone').oninput=()=>draw();
+$('oshow').onclick=()=>{S.show=!S.show;$('oshow').setAttribute('aria-checked',S.show);draw()};
+$('toOwner').onclick=()=>{S.page=5;draw()};$('toAlerts').onclick=()=>{S.page=6;draw()};$('back4').onclick=$('back5').onclick=()=>{S.page=0;draw()};
+$('toGroup').onclick=()=>{S.page=4;draw()};$('back3').onclick=()=>{S.page=0;draw()};
+$('toDial').onclick=()=>{S.page=3;draw()};$('back2').onclick=()=>{S.page=0;draw()};
+['Auto','Off','Low','High'].forEach((t,i)=>add('light',t,()=>{S.light=i;S.press=false;draw()}));
+['Day','Night'].forEach((t,i)=>add('out',t,()=>{S.night=!!i;draw();icons()}));
+// the app decides what may interrupt the ride
+const KIND=[0,0,1,1,2,2,3];
+['Calls','Road notes','Traffic','Phone battery'].forEach((t,i)=>{const b=add('show',t,()=>{const on=S.off.delete(i)||(S.off.add(i),false);b.setAttribute('aria-checked',on);if(!on&&S.alert>=0&&KIND[S.alert]===i)S.alert=-1;draw()});b.setAttribute('role','switch');b.setAttribute('aria-checked',true);b.append(document.createElement('i'))});
+// pairing: the code is on Nudge's own screen, so only someone who holds Nudge can connect. A new code after 3 wrong ones
+const newCode=()=>{S.code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1e6).padStart(6,'0');S.miss=0;$('ptest').textContent=document.documentElement.classList.contains('test')?'':S.mine?'Test: your Nudge shows '+S.code.slice(0,3)+' '+S.code.slice(3):'Test: this one belongs to someone else'};
+// holding the dial for 10 seconds starts pairing: all 12 lights blink for 2 minutes. The old phone stays paired until a new one is
+let pairOff;const pairing=on=>{clearTimeout(pairOff);S.pairing=on;S.hold=0;S.long=false;if(on){S.joining=S.away=false;S.sleep=S.press=false;S.light=0;S.alert=-1;$('call').hidden=true;if(S.on)show(false);S.place=S.linked=false;S.page=0;pairOff=setTimeout(()=>pairing(false),120000)}else if(S.paired){S.linked=true;S.page=0}else S.page=0;draw()};
+// once paired it connects by itself: when the app opens and when Nudge is turned on. Disconnect lasts until then
+const keep=()=>{try{S.paired?localStorage.setItem('nudge-paired',S.name):localStorage.removeItem('nudge-paired')}catch{}};
+let joinOff;const rejoin=()=>{clearTimeout(joinOff);S.away=S.joining=true;draw();joinOff=setTimeout(()=>{if(!S.joining)return;S.joining=false;if(!S.sleep&&S.linked)S.away=false;draw()},1500)};
+const known=()=>{let n=null;try{n=localStorage.getItem('nudge-paired')}catch{}if(!n)return;S.name=$('nname').value=n.slice(0,12);S.linked=S.paired=true;S.state=0;rejoin()};
+const pair=()=>{clearTimeout(pairOff);S.pairing=S.long=S.joining=false;S.linked=S.paired=true;S.away=S.sleep=false;S.state=0;S.page=0;keep();draw()};
+// every Nudge has a short name on its own screen. Only the ones that are not paired are listed, the closest first
+[['Nudge 27',true],['Nudge A4',false],['Nudge K9',false]].forEach(([n,mine])=>{const b=add('close','',()=>{S.mine=mine;$('pname').textContent='Type the code on '+(mine?S.name:n);newCode();S.page=7;$('code').value='';$('pmsg').textContent='';$('code').setAttribute('aria-invalid',false);draw();$('code').focus()});b.append(n,Object.assign(document.createElement('span'),{textContent:'Connect'}))});
+$('nname').oninput=()=>{S.name=$('nname').value.trim()||'Nudge 27';keep();draw()};$('nname').onblur=()=>{$('nname').value=S.name};
+$('code').oninput=()=>{const v=$('code').value=$('code').value.replace(/\D/g,'');$('code').setAttribute('aria-invalid',false);$('pmsg').textContent='';if(v.length<6)return;if(S.mine&&v===S.code){$('code').blur();pair();return}
+ $('code').value='';$('code').setAttribute('aria-invalid',true);if(++S.miss>2){newCode();$('pmsg').textContent='New code on this Nudge'}else $('pmsg').textContent='Wrong code';draw()};
+$('back7').onclick=()=>{S.page=0;draw()};
+// a text picture for Nudge's screen, with a bar when there is progress
+function board(a,b,part){const cv=document.createElement('canvas');cv.width=240;cv.height=400;const c=cv.getContext('2d',{willReadFrequently:true});c.fillStyle=c.strokeStyle='#fff';c.font='600 26px Inter,Arial,sans-serif';c.fillText(a,16,150);let z=54;do c.font=`700 ${z}px Inter,Arial,sans-serif`;while(c.measureText(b).width>212&&--z>20);c.fillText(b,14,214);if(part!==undefined){c.lineWidth=3;c.beginPath();c.roundRect(16,246,208,22,11);c.stroke();c.beginPath();c.roundRect(22,252,Math.max(10,196*part/100),10,5);c.fill()}
+ const d=c.getImageData(0,0,240,400).data;for(let i=0;i<96000;i++)px[i]=d[i*4+3]>110?0xffd8e2df:0xff060605}
+function deviceNow(){const busy=S.upd>=0,off=S.sleep||S.away;$('dlink').textContent=S.sleep?'Nudge is off':S.joining?'Connecting':S.away?'Not connected':'Connected';$('leave').textContent=S.away&&!S.joining?'Reconnect':'Disconnect';$('leave').disabled=busy||S.on||S.sleep||S.joining;
+ $('dver').textContent=busy?'Updating '+S.upd+'%':S.ver==='1.1'?'1.1, up to date':'1.0, new 1.1 ready';$('bar').hidden=!busy;$('bar').firstChild.style.width=S.upd+'%';$('upd').hidden=busy||S.ver==='1.1';$('upd').disabled=off||S.on;$('wipe0').disabled=off||busy||S.on}
+$('toDev').onclick=()=>{S.page=8;draw()};$('back6').onclick=()=>{S.page=0;draw()};
+$('upd').onclick=()=>{S.upd=0;draw();const t=setInterval(()=>{S.upd+=4;if(S.upd>100){clearInterval(t);S.upd=-1;S.ver='1.1'}draw()},160)};
+$('wipe0').onclick=()=>{$('wipe').hidden=false;$('keep').focus()};$('keep').onclick=()=>{$('wipe').hidden=true};
+$('erase').onclick=()=>{$('wipe').hidden=true;if(S.group)$('gstop').click();Object.assign(S,{linked:false,paired:false,away:false,place:false,dial:['arrow','map','trip'],view:0,road:0,next:0,light:0,emo:[],show:true});S.off.clear();[...$('show').children].forEach(b=>b.setAttribute('aria-checked',true));$('oshow').setAttribute('aria-checked',true);$('oname').value=$('ophone').value=$('oemo').value='';S.name=$('nname').value='Nudge 27';S.joining=false;keep();show(false);pairing(true)};
+$('leave').onclick=()=>{if(S.away)rejoin();else{S.away=true;draw()}};
+$('google').onclick=()=>{S.page=1;draw()};$('back').onclick=()=>{S.page=0;draw()};
+['Incoming call','Outgoing call','Service road','Flyover','Slow traffic','New route','Phone battery'].forEach((t,i)=>add('alert',t,()=>riding(()=>{S.state=0;S.alert=S.off.has(KIND[i])?-1:i;$('call').hidden=i>1;$('callk').textContent=i?'Outgoing call':'Incoming call';clear();draw();clearTimeout(alertOff);alertOff=setTimeout(()=>{S.alert=-1;$('call').hidden=true;draw()},6000)})));
+['Phone lost','Missed turn','No GPS','Arrived'].forEach((t,i)=>add('state',t,()=>riding(()=>{S.alert=-1;S.state=S.state===i+2?0:i+2;draw()})));
+// the dial: drag or scroll to turn, press for light
+{const d=$('dial');let x=null,from=0,moved=false,wheel=0;
+// hold: 12 small lights around the dial come on one by one and Nudge turns off. Keep holding: they come on again, slowly, and at 10 seconds pairing starts. Letting go or turning cancels
+let hold=0,held=false,since=0,wasOff=false,n0=0;const cancel=()=>{clearInterval(hold);if(S.hold||S.long){S.hold=0;S.long=false;draw()}};
+const tick=()=>{const t=Date.now()-since;if(t<350)return;held=true;if(t>=1e4){clearInterval(hold);x=null;pairing(true);return}
+ if(!wasOff&&t>=1400){wasOff=true;x=null;S.hold=0;power(false)}
+ if(t>1500)x=null;const n=wasOff?Math.max(0,Math.floor((t-1500)/8500*13)):Math.min(12,Math.ceil((t-350)/85)),l=t>3000;if(n!==S.hold||l!==S.long){S.hold=Math.min(12,n);S.long=l;draw()}};
+d.onpointerdown=e=>{cancel();held=false;if(S.upd<0&&!S.pairing&&S.page!==7){since=Date.now();wasOff=S.sleep;hold=setInterval(tick,40)}x=e.clientX;from=S.view;moved=false;d.setPointerCapture(e.pointerId)};
+d.onpointermove=e=>{if(x===null)return;if(Math.abs(e.clientX-x)>8){moved=true;cancel()}const v=Math.max(0,Math.min(S.dial.length-1,from+Math.round((e.clientX-x)/34)));if(v!==S.view)turn(v)};
+d.onpointerup=d.onpointercancel=()=>{x=null;cancel()};d.onclick=()=>{if(!moved&&!held&&S.upd<0&&!S.pairing&&S.page!==7&&(S.sleep||S.linked&&!S.away))S.sleep?power(true):S.next?turn((S.view+1)%S.dial.length):light();moved=held=false};
+d.addEventListener('wheel',e=>{e.preventDefault();if(Date.now()-wheel>250){wheel=Date.now();turn(S.view+Math.sign(e.deltaY||e.deltaX))}},{passive:false});
+d.onkeydown=e=>{const s={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(s){e.preventDefault();turn(S.view+s)}}}
+setInterval(()=>{if(!S.on||!S.play||S.state||S.sleep||document.hidden)return;if(++S.step>=R[ride()].steps){S.place=false;show(false)}else draw()},900);
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>frames&&icons());
+{let p='';for(let j=0;j<=360;j++){const a=j/180*Math.PI,u=(j%60-30)/180*Math.PI,k=4.41-(9*Math.sin(u))**2,r=k>0?Math.min(7.5,9*Math.cos(u)-Math.sqrt(k)):7.5;p+=(j?'L':'M')+(23.5+Math.cos(a)*r).toFixed(2)+' '+(78.2+Math.sin(a)*r).toFixed(2)}$('edge').setAttribute('d',p+'Z')}
+new Response(new Blob([bytes(SIGNS.frames)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(async b=>{await Promise.all([500,600,700].map(w=>document.fonts.load(w+' 20px Inter'))).catch(()=>{});frames=new Uint8Array(b);for(let i=12000;i<frames.length;i++)frames[i]^=frames[i-12000];index=new Uint16Array(bytes(SIGNS.index).buffer);show(false);known();arrive();if(!S.linked&&!document.documentElement.classList.contains('test'))setTimeout(()=>{if(!S.linked)pairing(true)},4000)});
+</script></body></html>

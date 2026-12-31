@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Nudge road ahead</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0d0e);--ink:light-dark(#111213,#eeefef);--mute:light-dark(#5b5f63,#a6aaad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,"Segoe UI",Arial,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:48px 24px 72px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px}
+main>p{max-width:62ch;margin:0 0 40px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 24px}
+canvas{display:block;width:100%;max-width:240px;height:auto;background:#000;border:10px solid #000;border-radius:30px;box-sizing:content-box;outline:2px solid #8b9094}
+@media(max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 20px}canvas{box-sizing:border-box;border-width:6px;border-radius:22px}main{padding:32px 16px 56px}}
+@media(min-width:861px){.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px}}.four canvas{box-sizing:border-box;border-width:6px;border-radius:24px}.two{grid-template-columns:repeat(2,minmax(0,300px));margin-bottom:56px}
+.next{font-size:clamp(24px,4vw,32px);margin-top:72px}
+h2{font-size:20px;line-height:1.25;margin:16px 0 4px}
+.grid p{margin:0;font-size:15px}.grid p+p{color:var(--mute);margin-top:6px}
+canvas{box-sizing:border-box}button{font:600 17px Inter,sans-serif;min-height:44px;padding:0 20px;margin-top:16px;border-radius:22px;border:1px solid #8b9094;background:transparent;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+</style></head><body><main>
+<h1>Road ahead</h1>
+<p>A close-up view for riding. You are the arrow and stay in one place, and the road bends in front of you. Your next turn is always underneath. The first version is now in the device software and both phone apps, not yet tried on real parts. The road is real: the TK Road from Thiruvalla to Kozhencherry (689 641).</p>
+<div class="grid">
+<div><canvas id="live" width="240" height="400" role="img" aria-label="A sample ride playing on the road ahead view"></canvas><h2>A sample ride</h2><p>Plays at 3 times the real speed, faster on the long road between the towns. In the last 50 metres the whole screen lights up, as it does now.</p><button id="play" type="button">Pause</button></div>
+<div><canvas id="far" width="240" height="400" role="img" aria-label="2.4 kilometres to the next turn"></canvas><h2>Turn is far away</h2><p>You see about 900 metres ahead, so bends don't surprise you.</p></div>
+<div><canvas id="mid" width="240" height="400" role="img" aria-label="300 metres to the next turn"></canvas><h2>Turn is coming</h2><p>The view moves in until the turn is on screen. The bar shrinks as you get closer.</p></div>
+<div><canvas id="near" width="240" height="400" role="img" aria-label="80 metres to the next turn"></canvas><h2>Turn is close</h2><p>It moves in again to show the shape of the turn. Under 100 metres the number grows.</p></div>
+</div>
+<h2 class="next">With side roads</h2>
+<p>Your second picture also shows the roads you pass. Google's kit does not give those to apps, so they would have to come from another map.</p>
+<div class="grid"><div><canvas id="side" width="240" height="400" role="img" aria-label="The same view with side roads"></canvas><h2>For later</h2><p>Thin double lines are real side roads before the left turn in Kozhencherry. Their direction is real; their length is not.</p></div></div>
+<p style="margin-top:40px" class="note credit">Road, rivers and towns: © <a href="https://www.openstreetmap.org/copyright" style="color:inherit">OpenStreetMap contributors</a>. Speed, times and traffic are made up. Do not use it to find your way.</p></main><script src="real-trip.js"></script><script>
+const $=i=>document.getElementById(i);
+const F=(s,w=800)=>`${Math.min(w,700)} ${s}px Inter, Arial, sans-serif`;
+const dist=d=>d>=1000?[(d/1000).toFixed(1),'km']:[String(Math.max(0,Math.round(d/10)*10)),'m'];
+// The same drawing as firmware/nudge/screens.h: Swiss grid, one line weight, a light card for the next turn.
+const SZ=[24,35,47,70,94],GX=14,GW=214;
+function stroke(c,pts,w,col){c.save();c.lineCap=c.lineJoin='round';c.strokeStyle=col;c.lineWidth=w;c.beginPath();pts.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.stroke();c.restore()}
+function bow(c,a,m,b,w,col){c.save();c.lineCap='round';c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(...a);c.quadraticCurveTo(...m,...b);c.stroke();c.restore()}
+function disc(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function box(c,x,y,w,h,r,col){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+// a line with rounded corners and an open arrowhead
+function sign(c,q,cx,cy,s,mir,col){q=q.map(a=>[cx+(mir?-a[0]:a[0])*s,cy+a[1]*s]);const n=q.length;c.save();c.lineCap=c.lineJoin='round';c.strokeStyle=col;c.lineWidth=20*s;c.beginPath();c.moveTo(...q[0]);
+  let p=q[0];for(let i=1;i<n-1;i++){const t=q[i],e=q[i+1],a=Math.hypot(t[0]-p[0],t[1]-p[1]),b=Math.hypot(e[0]-t[0],e[1]-t[1]),r=Math.min(30*s,Math.min(a,b)/2),at=(z,l)=>[t[0]+(z[0]-t[0])/l*r,t[1]+(z[1]-t[1])/l*r],k=at(e,b);c.lineTo(...at(p,a));c.quadraticCurveTo(...t,...k);p=k}
+  const t=q[n-1],a=Math.atan2(t[1]-p[1],t[0]-p[0]);c.lineTo(...t);for(const d of[-.75,.75]){c.moveTo(...t);c.lineTo(t[0]-Math.cos(a+d)*46*s,t[1]-Math.sin(a+d)*46*s)}c.stroke();c.restore()}
+const SIGNS={straight:[[0,70],[0,-58]],turn:[[-40,70],[-40,-24],[50,-24]],uturn:[[-38,70],[-38,-50],[34,-50],[34,34]],slight:[[-26,70],[-26,6],[30,-50]]},REACH={slight:40,straight:44,left:60,right:50,uturn:48,round:58,end:46};
+function arrow(c,m,x,y,s,col){x+=REACH[m]*s;const back=col==='#000'?PAPER:'#000';
+  if(m==='round'){stroke(c,[[x,y+34*s],[x,y+70*s]],20*s,col);disc(c,x,y-8*s,58*s,col);disc(c,x,y-8*s,40*s,back);if(s>.4){const z=s>1?70:24;c.fillStyle=col;c.font=F(z);c.textAlign='center';c.fillText('2',x,y-8*s+z*.36);c.textAlign='left'}}
+  else if(m==='end'){for(let i=0;i<=12;i+=.5)disc(c,x,y-20*s+i*7*s,(46-i*3.4)*s,col);disc(c,x,y-20*s,17*s,back)}
+  else sign(c,SIGNS[m==='left'||m==='right'?'turn':m],x,y,s,m==='left',col)}
+let PAPER='#dfe2d8';
+const ICONS={
+  phone(c,x,y,p,o=18){box(c,x+o,y-52,62,104,17,p);box(c,x+o+11,y-41,40,82,6,'#000');box(c,x+o+21,y+27,20,6,3,p)},
+  battery(c,x,y,p,f=14){box(c,x,y-31,100,62,18,p);box(c,x+11,y-20,78,40,7,'#000');box(c,x+18,y-13,f,26,5,p);box(c,x+105,y-12,8,24,4,p)},
+  call(c,x,y,p,out){c.save();c.translate(x-6,y-51);c.lineCap=c.lineJoin='round';c.strokeStyle=p;c.lineWidth=10;c.beginPath();[[13,14],[35,14],[45,38],[32,49],[40,61],[52,69],[63,56],[87,66],[87,88]].forEach(q=>c.lineTo(...q));c.quadraticCurveTo(12,93,13,14);c.closePath();c.stroke();c.restore();const l=[x+60,y-9],h=[x+94,y-43],t=out?h:l,d=out?-23:23;stroke(c,[l,h],10,p);stroke(c,[[t[0]+d,t[1]],t,[t[0],t[1]-d]],10,p)},
+  gps(c,x,y,p){c.save();c.lineJoin='round';c.strokeStyle=p;c.lineWidth=11;c.beginPath();[[92,-43],[7,-9],[45,4],[58,42]].forEach(q=>c.lineTo(x+q[0],y+q[1]));c.closePath();c.stroke();c.restore()},
+  bike(c,x,y,p){[25,93].forEach(w=>{disc(c,x+w,y+18,25,p);disc(c,x+w,y+18,17,'#000')});[[[25,18],[55,18],[43,-18],[25,18]],[[43,-18],[80,-18],[55,18]],[[90,-36],[76,-32],[93,18]],[[43,-18],[39,-30]],[[30,-31],[49,-31]]].forEach(l=>stroke(c,l.map(q=>[x+q[0],y+q[1]]),8,p))},
+  car(c,x,y,p){stroke(c,[[x+14,y-2],[x+26,y-36],[x+78,y-36],[x+90,y-2]],11,p);box(c,x,y-8,104,44,14,p);box(c,x+8,y+22,20,26,7,p);box(c,x+76,y+22,20,26,7,p);disc(c,x+21,y+13,8,'#000');disc(c,x+83,y+13,8,'#000');box(c,x+40,y+9,24,8,4,'#000')},
+  slash(c,x,y,p){stroke(c,[[x+6,y-44],[x+94,y+44]],27,'#000');stroke(c,[[x+6,y-44],[x+94,y+44]],11,p)}};
+const label=(c,t,x,y,max,col)=>{c.font=F(24,500);c.fillStyle=col;c.textAlign='left';while(c.measureText(t).width>max&&t.includes(' '))t=t.slice(0,t.lastIndexOf(' '));c.fillText(t,x,y)};
+// text on the grid line: steps down through the five letter sizes until it fits
+function fit(c,t,x,y,max,z,col){for(;z>0;z--){c.font=F(SZ[z]);if(c.measureText(t).width<=max)break}c.font=F(SZ[z]);c.fillStyle=col;c.textAlign='left';c.fillText(t,x,y)}
+function far(c,d,x,y,max,z,col){const [n,u]=dist(d);let w,v;for(;;z--){c.font=F(SZ[z]);w=c.measureText(n).width;c.font=F(SZ[Math.max(0,z-3)]);v=c.measureText(u).width;if(w+v+7<=max||!z)break}c.fillStyle=col;c.textAlign='left';c.fillText(u,x+w+7,y);c.font=F(SZ[z]);c.fillText(n,x,y)}
+const P='#dfe2d8',K='#000',ME=[120,200];
+// one point every 10 metres; each part is [points, bend, turn at its end]
+const road=l=>{let x=0,y=0,h=0;const pts=[[0,0]],turns=[];l.forEach(([n,a,t])=>{for(let j=0;j<n;j++){const g=h+a*Math.sin(j/n*Math.PI*2);x+=Math.sin(g);y-=Math.cos(g);pts.push([x,y])}turns.push(pts.length-1);h+=t});return{pts,turns}};
+const at=(p,n)=>{n=Math.max(0,Math.min(p.length-1.001,n));const i=Math.floor(n),f=n-i;return[p[i][0]+(p[i+1][0]-p[i][0])*f,p[i][1]+(p[i+1][1]-p[i][1])*f]};
+const LEVELS=[14,10,7,5,3.5,2.2]; // pixels for 10 metres
+function ahead(c,p,n,st,side){
+  const me=at(p,n),b=at(p,n+2),S=Math.PI/32,h=Math.round(Math.atan2(b[0]-me[0],me[1]-b[1])/S)*S,q=LEVELS.find(z=>st.d/10*z<=145)||2.2,
+    put=z=>{const x=(z[0]-me[0])*q,y=(z[1]-me[1])*q;return[ME[0]+x*Math.cos(h)+y*Math.sin(h),ME[1]+y*Math.cos(h)-x*Math.sin(h)]};
+  const L=[me,...p.slice(Math.floor(n)+1)].map(put);
+  c.save();c.beginPath();c.rect(0,0,240,228);c.clip();
+  (side||[]).forEach(([k,a,len])=>{const o=at(p,k),e=at(p,k+1),d=Math.atan2(e[1]-o[1],e[0]-o[0])+a,X=Math.cos(d),Y=Math.sin(d);[-.9,.9].forEach(w=>{const f=l=>put([o[0]+X*l-Y*w,o[1]+Y*l+X*w]);stroke(c,[f(0),f(len)],3,P)})});
+  if(side)stroke(c,L,25,K);
+  stroke(c,L,15,P);
+  const [x,y]=ME,tri=(k,col)=>{c.fillStyle=col;c.strokeStyle=col;c.lineJoin='round';c.lineWidth=6;c.beginPath();[[0,-20],[17,17],[0,9],[-17,17]].forEach(z=>c.lineTo(x+z[0]*k,y+z[1]*k));c.closePath();c.fill();c.stroke()};
+  c.lineJoin='round';c.strokeStyle=K;c.lineWidth=20;c.beginPath();[[0,-20],[17,17],[-17,17]].forEach(z=>c.lineTo(x+z[0],y+z[1]));c.closePath();c.fillStyle=K;c.fill();c.stroke();tri(1,P);c.restore();
+  arrow(c,st.m,GX,268,.48,P);far(c,st.d,78,300,154,st.d<100?3:2,P);fit(c,st.road,GX,348,GW,1,P);box(c,GX,372,Math.max(8,212*Math.min(1,st.d/500)),8,4,P)}
+function now(c,st){box(c,0,0,240,386,40,P);arrow(c,st.m,20,110,1.32,K);fit(c,'Now',20,298,200,4,K);fit(c,st.road,20,346,200,1,K)}
+function show(id,f){const c=$(id).getContext('2d',{willReadFrequently:true});c.fillStyle=K;c.fillRect(0,0,240,400);f(c);
+  // one colour only, like the real screen
+  const im=c.getImageData(0,0,240,400),d=im.data;for(let i=0;i<d.length;i+=4){const on=d[i]>110;d[i]=on?223:0;d[i+1]=on?226:0;d[i+2]=on?216:0;d[i+3]=255}c.putImageData(im,0,0)}
+// the real trip, one point every 10 metres, y down
+const PT=TRIP.pts.map(q=>[q[0]/10,-q[1]/10]),TURN3=TRIP.turns[2].at;
+const sides=TRIP.side.map(q=>{const [m]=TRIP.near(q.p),k=m/10,a=at(PT,k),b=at(PT,k+1);return[k,q.dir-Math.PI/2-Math.atan2(b[1]-a[1],b[0]-a[0]),18]});
+let gone=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const when=g=>{const t=TRIP.next(g);return{m:t.m,d:t.d,road:t.road}};
+function live(){const st=when(gone);show('live',c=>st.d<=50&&st.m!=='end'?now(c,st):ahead(c,PT,gone/10,st))}
+function still(){[['far',2400],['mid',300],['near',80]].forEach(([id,d])=>show(id,c=>ahead(c,PT,(TURN3-d)/10,when(TURN3-d))));show('side',c=>ahead(c,PT,(TURN3-300)/10,when(TURN3-300),sides))}
+const name=()=>{$('play').textContent=playing?'Pause':'Play'};$('play').onclick=()=>{playing=!playing;name()};name();
+setInterval(()=>{if(!playing||document.hidden)return;const d=TRIP.next(gone).d;gone+=gone<600||d<700?8:60;if(gone>TRIP.total)gone=0;live()},250);
+live();still();if(document.fonts)Promise.all([500,600,700].map(w=>document.fonts.load(w+' 40px Inter'))).then(()=>{live();still()},()=>{});
+</script></body></html>

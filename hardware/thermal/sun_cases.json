@@ -1,0 +1,300 @@
+{
+ "looks": {
+  "black": {
+   "border": 0.95,
+   "screen": 0.75,
+   "case": 0.95,
+   "eps": 0.9
+  },
+  "black_cream_case": {
+   "border": 0.95,
+   "screen": 0.75,
+   "case": 0.4,
+   "eps": 0.9
+  },
+  "light": {
+   "border": 0.4,
+   "screen": 0.75,
+   "case": 0.4,
+   "eps": 0.9,
+   "even": 0.95
+  },
+  "white": {
+   "border": 0.3,
+   "screen": 0.75,
+   "case": 0.45,
+   "eps": 0.85,
+   "even": 0.95
+  },
+  "cool_black": {
+   "border": 0.68,
+   "screen": 0.75,
+   "case": 0.63,
+   "eps": 0.9
+  },
+  "cool_black_best": {
+   "border": 0.62,
+   "screen": 0.62,
+   "case": 0.63,
+   "eps": 0.9
+  },
+  "cool_black_poor": {
+   "border": 0.79,
+   "screen": 0.85,
+   "case": 0.7,
+   "eps": 0.9
+  },
+  "light2": {
+   "border": 0.22,
+   "screen": 0.58,
+   "case": 0.28,
+   "eps": 0.88,
+   "even": 0.6
+  },
+  "light2_weak": {
+   "border": 0.3,
+   "screen": 0.66,
+   "case": 0.35,
+   "eps": 0.86,
+   "even": 0.8
+  },
+  "dark2": {
+   "border": 0.6,
+   "screen": 0.62,
+   "case": 0.63,
+   "eps": 0.9
+  },
+  "dark2_weak": {
+   "border": 0.7,
+   "screen": 0.7,
+   "case": 0.7,
+   "eps": 0.88
+  }
+ },
+ "cases": {
+  "check_old": {
+   "look": "old",
+   "weather": "old"
+  },
+  "black_parked": {
+   "look": "black",
+   "weather": "parked"
+  },
+  "now_parked": {
+   "look": "black_cream_case",
+   "weather": "parked"
+  },
+  "light_parked": {
+   "look": "light",
+   "weather": "parked"
+  },
+  "white_parked": {
+   "look": "white",
+   "weather": "parked"
+  },
+  "cool_parked": {
+   "look": "cool_black",
+   "weather": "parked"
+  },
+  "cool_best_parked": {
+   "look": "cool_black_best",
+   "weather": "parked"
+  },
+  "cool_poor_parked": {
+   "look": "cool_black_poor",
+   "weather": "parked"
+  },
+  "cool_open_parked": {
+   "look": "cool_black_best",
+   "weather": "parked",
+   "change": {
+    "holder": false
+   }
+  },
+  "black_riding": {
+   "look": "black",
+   "weather": "riding"
+  },
+  "cool_riding": {
+   "look": "cool_black_best",
+   "weather": "riding"
+  },
+  "light_riding": {
+   "look": "light",
+   "weather": "riding"
+  },
+  "black_traffic": {
+   "look": "black",
+   "weather": "traffic"
+  },
+  "cool_traffic": {
+   "look": "cool_black_best",
+   "weather": "traffic"
+  },
+  "light_traffic": {
+   "look": "light",
+   "weather": "traffic"
+  },
+  "black_time": {
+   "look": "black",
+   "weather": "parked",
+   "minutes": 45,
+   "start": 30
+  },
+  "cool_time": {
+   "look": "cool_black_best",
+   "weather": "parked",
+   "minutes": 45,
+   "start": 30
+  },
+  "light_time": {
+   "look": "light",
+   "weather": "parked",
+   "minutes": 45,
+   "start": 30
+  },
+  "charge_room": {
+   "look": "light",
+   "weather": "room",
+   "power": "charge440"
+  },
+  "charge_hot_room": {
+   "look": "light",
+   "weather": "hot room",
+   "power": "charge176"
+  },
+  "light2_parked": {
+   "look": "light2",
+   "weather": "parked",
+   "change": {
+    "holder": "round"
+   },
+   "swap": [
+    [
+     [
+      -21.5,
+      32,
+      1.75,
+      21.5,
+      84,
+      2.0
+     ],
+     "air",
+     "sheet"
+    ]
+   ]
+  },
+  "light2_weak_parked": {
+   "look": "light2_weak",
+   "weather": "parked",
+   "change": {
+    "holder": "round"
+   },
+   "swap": [
+    [
+     [
+      -21.5,
+      32,
+      1.75,
+      21.5,
+      84,
+      2.0
+     ],
+     "air",
+     "sheet"
+    ]
+   ]
+  },
+  "light2_traffic": {
+   "look": "light2",
+   "weather": "traffic",
+   "change": {
+    "holder": "round"
+   },
+   "swap": [
+    [
+     [
+      -21.5,
+      32,
+      1.75,
+      21.5,
+      84,
+      2.0
+     ],
+     "air",
+     "sheet"
+    ]
+   ]
+  },
+  "dark2_parked": {
+   "look": "dark2",
+   "weather": "parked",
+   "change": {
+    "holder": "round"
+   },
+   "swap": [
+    [
+     [
+      -21.5,
+      32,
+      1.75,
+      21.5,
+      84,
+      2.0
+     ],
+     "air",
+     "sheet"
+    ]
+   ]
+  },
+  "dark2_weak_parked": {
+   "look": "dark2_weak",
+   "weather": "parked",
+   "change": {
+    "holder": "round"
+   },
+   "swap": [
+    [
+     [
+      -21.5,
+      32,
+      1.75,
+      21.5,
+      84,
+      2.0
+     ],
+     "air",
+     "sheet"
+    ]
+   ]
+  },
+  "dark2_traffic": {
+   "look": "dark2",
+   "weather": "traffic",
+   "change": {
+    "holder": "round"
+   },
+   "swap": [
+    [
+     [
+      -21.5,
+      32,
+      1.75,
+      21.5,
+      84,
+      2.0
+     ],
+     "air",
+     "sheet"
+    ]
+   ]
+  },
+  "light2_no_sheet": {
+   "look": "light2",
+   "weather": "parked",
+   "change": {
+    "holder": "round"
+   }
+  }
+ }
+}

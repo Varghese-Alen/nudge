@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Nudge user manual</title>
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="stories.css">
+<style>
+@font-face{font-family:Inter;src:url(Inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0c0c);--ink:light-dark(#111213,#f1f2f2);--mute:light-dark(#5b5f63,#a3a7aa);--soft:light-dark(#efeff0,#1b1d1e);--line:light-dark(#d6d8d9,#303335)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+section,header,footer,nav{padding-inline:max(5vw,18px,env(safe-area-inset-left),env(safe-area-inset-right),(100% - 1160px)/2)}
+section{padding-block:clamp(44px,6vw,84px);border-top:1px solid var(--line)}
+h1,h2,h3,p,ol{margin:0;padding:0}
+h1{font-size:clamp(38px,6vw,60px);line-height:1.02;letter-spacing:-.035em}
+h2{font-size:clamp(30px,4vw,42px);line-height:1.08;letter-spacing:-.03em}
+h3{font-size:19px;line-height:1.25}
+p{color:var(--mute)}h2+p{margin-top:8px}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+nav div{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-inline:-10px;overscroll-behavior-x:contain}
+nav a{flex:none;color:inherit;text-decoration:none;font-weight:600;font-size:15px;padding:14px 10px;min-height:44px}nav a:hover{text-decoration:underline}
+header{background:#0b0c0c;color:#fff;color-scheme:dark;padding-block:clamp(28px,4vw,56px)}
+header>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,6vw,90px);align-items:center}
+header p{color:#b9bdc0}
+#how{display:grid;margin-top:30px}
+#how button{font:inherit;color:inherit;text-align:left;background:none;border:0;border-top:1px solid #303335;padding:15px 14px;cursor:pointer;display:grid;gap:1px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#how button:active{background:#25282a}#how [aria-pressed=true]:active{background:#fff}
+@media(hover:hover){#how button:not([aria-pressed=true]):hover{background:#1b1d1e;border-radius:16px}}
+#how b{font-size:21px;line-height:1.25}#how span{color:#b9bdc0;font-size:16px}
+#how [aria-pressed=true]{background:#fff;color:#111213;border-radius:16px;border-color:transparent}#how [aria-pressed=true] span{color:#44484b}@media(min-width:621px) and (min-height:521px){#how [aria-pressed=true]+button{border-color:transparent}}
+:focus-visible{outline:3px solid #d0202c;outline-offset:2px}
+#device{position:relative;width:clamp(200px,27vw,300px);aspect-ratio:50/95}
+#device svg{position:absolute;inset:0;width:100%;height:100%}
+#device img{position:absolute;left:9.6%;top:8.21%;width:70.56%;height:auto;image-rendering:auto}
+#ring circle{opacity:.12}#ring .on{opacity:1}
+#knob{transform-origin:25px 80.4px;transition:transform .4s}
+@keyframes blink{50%{opacity:.1}}.blink{animation:blink 1s steps(1) infinite}
+@media(prefers-reduced-motion:reduce){.blink{animation:none}#knob{transition:none}html{scroll-behavior:auto}}
+.grid{display:grid;gap:34px 22px;margin-top:32px;padding:0;list-style:none;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid li{display:flex;flex-direction:column;gap:4px}
+.shot{display:block;background:#060605;border-radius:22px;padding:13px 11px;margin-bottom:10px;box-shadow:inset 0 0 0 1px #3a3d3f}.shot img{display:block;width:100%;height:auto}
+.grid p{font-size:16px;line-height:1.4}
+.later h3:after{content:"Coming later";display:block;font-size:14px;font-weight:600;color:#d0202c}
+:root .later h3:after{color:light-dark(#b81823,#ff6b73)}
+.rows{margin-top:28px;border-bottom:1px solid var(--line)}
+.rows div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6px 24px;border-top:1px solid var(--line);padding:16px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}
+.two div{background:var(--soft);border-radius:24px;padding:24px}.two ol{padding-left:22px;margin-top:10px}.two li{padding:3px 0}
+footer{padding-block:36px;border-top:1px solid var(--line);font-size:15px}
+footer a{color:inherit;display:inline-block;padding-block:10px;margin-block:-10px}
+@media(max-width:1000px){.rows div{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}}
+@media(max-width:760px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.rows div{grid-template-columns:1fr}.grid{gap:28px 16px}
+nav{-webkit-mask:linear-gradient(90deg,#000 88%,#0003);mask:linear-gradient(90deg,#000 88%,#0003)}}
+@media(max-width:620px) and (orientation:portrait){header{padding-block:24px 20px}header>div,.say{display:contents}header{display:grid;justify-items:center}header>div>*,.say>*{justify-self:stretch;text-align:center}
+#device{width:min(158px,20vh);min-width:128px;margin:18px auto;order:1;justify-self:center}#how{order:2;width:100%;margin:0;grid-template-columns:1fr 1fr;gap:8px}
+#how button{border:1px solid #303335;border-radius:16px;padding:12px;align-content:start;min-height:84px}#how b{font-size:17px}#how span{font-size:14px;line-height:1.3}}
+@media(max-height:520px) and (orientation:landscape){header{padding-block:18px}h1{font-size:32px}#device{width:min(27vw,46vh)}#how{margin-top:14px;grid-template-columns:1fr 1fr;gap:8px}
+#how button{border:1px solid #303335;border-radius:16px;padding:10px 12px;align-content:start}#how b{font-size:17px}#how span{font-size:14px;line-height:1.3}nav{position:static}html{scroll-padding-top:0}}
+@media print{nav{display:none}.grid li{break-inside:avoid}}
+</style></head><body>
+<header><div><div class="say"><h1>How to use Nudge</h1><p>One dial does everything. Tap each one to see it.</p>
+<div id="how" role="group" aria-label="The dial"></div></div>
+<div id="device"><svg viewBox="0 0 50 95" aria-hidden="true"><defs><linearGradient id="al"><stop offset="0" stop-color="#8f9396"/><stop offset=".12" stop-color="#d5d7d9"/><stop offset=".88" stop-color="#c3c6c8"/><stop offset="1" stop-color="#808487"/></linearGradient><linearGradient id="kn" x2="0" y2="1"><stop offset="0" stop-color="#dfe1e2"/><stop offset="1" stop-color="#a4a8ab"/></linearGradient><linearGradient id="dish" x2="0" y2="1"><stop offset="0" stop-color="#74797c"/><stop offset="1" stop-color="#eceeef"/></linearGradient></defs>
+<rect width="50" height="95" rx="8" fill="url(#al)"/><rect x="1" y="1" width="48" height="93" rx="7" fill="#ebecec"/><rect x="4.1" y="7.1" width="41.8" height="60.2" rx=".8" fill="#060605"/><g id="rim" fill="#060605"></g><circle cx="25" cy="80.4" r="7.95" fill="#000"/><g id="ring" fill="#fff"></g><g id="knob"><path id="edge" fill="url(#kn)"/><circle cx="25" cy="78.5" r="3.7" fill="url(#dish)"/><rect x="24.6" y="73.5" width=".8" height="1.5" rx=".3" fill="#d0202c"/></g></svg>
+<img id="now" width="240" height="400" src="screens/15-map.png" alt=""></div></div></header>
+<nav aria-label="Pages"><div><a href="#pair">Pair</a><a href="#ride">Ride</a><a href="#screens">Screens</a><a href="#alerts">Alerts</a><a href="#signs">Signs</a><a href="#help">Help</a><a href="#settings">Settings</a></div></nav>
+
+<section id="watch"><h2>See how it works</h2><p>Short videos. Tap one.</p><ul class="stories" data-from="videos/"></ul><script src="stories.js"></script></section>
+<section id="pair"><h2>Pair your phone</h2><p>Only once. After that, Nudge connects by itself.</p><ol class="grid four" id="g-pair"></ol></section>
+<section id="ride"><h2>Start a ride</h2>
+<div class="two"><div><h3>Android</h3><ol><li>In Nudge, press <b>Choose in Google Maps</b>.</li><li>Open a place and press <b>Share</b>.</li><li>Choose <b>Nudge</b>.</li><li>Press <b>Start</b>.</li></ol></div>
+<div><h3>iPhone</h3><ol><li>In Nudge, press <b>Choose in Google Maps</b>.</li><li>Open a place, press <b>Share</b>, then <b>Copy link</b>.</li><li>Go back to Nudge and press <b>Paste</b>.</li><li>Press <b>Start</b>.</li></ol></div></div>
+<p style="margin-top:20px">Then put the phone in your pocket.</p></section>
+<section id="screens"><h2>Screens on the dial</h2><p>Turn the dial to change. Choose which ones you want under Dial in the app.</p><ul class="grid" id="g-screens"></ul></section>
+<section id="alerts"><h2>Alerts</h2><p>They show for a few seconds. A close turn always comes first.</p><ul class="grid" id="g-alerts"></ul></section>
+<section id="signs"><h2>Road signs</h2><p>Small on the map, big about 1 km before. Only on roads we have checked, so no sign does not mean a safe road.</p><ul class="grid" id="g-signs"></ul></section>
+<section id="help"><h2>What does this mean?</h2><ul class="grid" id="g-help"></ul></section>
+<section id="settings"><h2>Settings in the app</h2><div class="rows" id="rows"></div></section>
+<footer><p>Nudge is still being built and tested. Road signs and your own eyes come first. Set the ride before you go, not while riding. When you park, take Nudge with you.</p><p>Directions: Google Maps. Some road signs: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p></footer>
+<script>{
+const $=i=>document.getElementById(i),pic=(f,t)=>`<span class="shot"><img src="screens/${f}.png" width="240" height="400" loading="lazy" alt="Nudge shows: ${t}"></span>`
+const fill=(id,list)=>$(id).innerHTML=list.map(([f,t,p,later])=>`<li${later?' class="later"':''}>${pic(f,t)}<h3>${t}</h3><p>${p}</p></li>`).join('')
+fill('g-pair',[['57-to-pair','1. Hold the dial','For 10 seconds, until the lights blink.'],['59-pairing','2. Choose your Nudge','Open the app. Press the name you see on the screen.'],['61-code','3. Type the code','Your phone asks for the 6 numbers.'],['62-connected','4. Connected','Only this phone can connect now.']])
+fill('g-screens',[['01-turn','Arrow','Your next turn. Always the first screen.'],['28-road','Road ahead','Use it in place of the arrow if you like to see the bends.'],['15-map','Map','Your whole way. The double ring is you.'],['08-trip','Trip','The next turns and when you arrive.'],['50-speed','Speed','How fast you go.'],['52-compass','Compass','Points straight to your place.']])
+fill('g-alerts',[['12-call-in','Incoming call','Someone is calling you.'],['12-call-out','Outgoing call','Your phone is calling someone.'],['11-slow','Slow traffic','Heavy traffic on your way.'],['18-battery','Phone battery','Your phone is at 15% or less.'],['09-service','Service road','Leave the main road, take the small road beside it.',1],['10-flyover','Flyover','Go up on the bridge, not under it.',1]])
+fill('g-signs',[['40-sign','Elephants','Animals may be on the road.'],['41-sign','No two-wheelers','Two-wheelers are not allowed.'],['42-sign','No night ride','Be off this road before dark.'],['43-sign','Landslide','Rocks may fall or lie on the road.'],['44-sign','Broken road','Bad surface. Go slowly.'],['45-sign','Hidden bends','You cannot see around the bends.'],['46-sign','Long climb','A long way up.'],['47-sign','Tea','A place for a break.'],['48-sign','Fuel','Fill up here.'],['49-sign','View','A nice place to stop.']])
+fill('g-help',[['03-now','Now','Turn here.'],['22-new-route','New route','You missed a turn. Ride on, a new way is coming.'],['13-lost','Phone lost','Nudge cannot hear your phone. Check that Bluetooth is on and the phone is with you.'],['64-hot','Hot','Nudge is too warm. Move it into the shade.'],['20-waiting','Waiting for phone','Open the Nudge app.'],['24-arrived','Arrived','You are there.'],['23-no-gps','No GPS','The phone cannot find where you are. Go under open sky.',1]])
+$('rows').innerHTML=[['Dial','Add, remove or drag the screens. Choose if a press changes the light or the screen.'],['Lock screen','Your name, phone number and emoji. They stay on the screen when Nudge is off.'],['Light','Auto turns it on low when it is dark. Or choose Off, Low or High.'],['Alerts','Switch each kind on or off.'],['Name','Under Manage device. Useful when friends have a Nudge too.'],['Disconnect','Nudge stops until you press Reconnect, start a ride or open the app again.'],['Reset Nudge','Erases everything. Do this before you give it to someone.'],['New or lost phone','Hold the dial for 10 seconds and pair the new phone. The old one can no longer connect.'],['New Nudge','Under Manage device, press Pair another Nudge. It shows when the old one is not connected.']].map(([a,b])=>`<div><h3>${a}</h3><p>${b}</p></div>`).join('')
+let ring='',rim='';for(let i=0;i<12;i++){const a=i*Math.PI/6;ring+=`<circle cx="${(25+10.4*Math.sin(a)).toFixed(2)}" cy="${(80.4-10.4*Math.cos(a)).toFixed(2)}" r=".5"/>`;rim+=`<circle cx="${(25+10.4*Math.sin(a)).toFixed(2)}" cy="${(80.4-10.4*Math.cos(a)).toFixed(2)}" r=".95"/>`}$('ring').innerHTML=ring;$('rim').innerHTML=rim
+let p='';for(let j=0;j<=360;j++){const a=j/180*Math.PI,u=(j%60-30)/180*Math.PI,k=4.41-(9*Math.sin(u))**2,r=k>0?Math.min(7.5,9*Math.cos(u)-Math.sqrt(k)):7.5;p+=(j?'L':'M')+(25+Math.cos(a)*r).toFixed(2)+' '+(80.4+Math.sin(a)*r).toFixed(2)}$('edge').setAttribute('d',p+'Z')
+const ways=[['Turn','Next screen','15-map',0,0,'the map'],['Short press','Light: low, high, off','54-light-low',-60,0,'light low'],['Hold 1.5 seconds','Turns Nudge off. A short press turns it on','lock',-60,12,'your lock screen'],['Hold 10 seconds','Pairs a phone. All lights blink','59-pairing',-60,13,'Pairing, Nudge 27']]
+const pick=i=>{const [,,f,turn,on,say]=ways[i];$('now').src=`screens/${f}.png`;$('now').alt='Nudge shows: '+say;$('knob').style.transform=`rotate(${turn}deg)`;$('ring').classList.toggle('blink',on===13);[...$('ring').children].forEach((c,k)=>c.classList.toggle('on',k<on));[...$('how').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
+$('how').innerHTML=ways.map(([a,b])=>`<button type="button"><b>${a}</b><span>${b}</span></button>`).join('')
+;[...$('how').children].forEach((b,i)=>b.onclick=()=>pick(i));pick(0)
+}</script></body></html>

@@ -1,0 +1,91 @@
+{
+ "board": {
+  "design_settings": {
+   "rules": {
+    "min_clearance": 0.127,
+    "min_track_width": 0.127,
+    "min_via_diameter": 0.5,
+    "min_through_hole_diameter": 0.3,
+    "min_via_annular_width": 0.1,
+    "min_copper_edge_clearance": 0.3,
+    "min_hole_clearance": 0.2,
+    "min_hole_to_hole": 0.25,
+    "min_text_height": 0.6,
+    "min_text_thickness": 0.08,
+    "min_silk_clearance": 0.0
+   }
+  }
+ },
+ "meta": {
+  "filename": "nudge_board.kicad_pro",
+  "version": 3
+ },
+ "net_settings": {
+  "classes": [
+   {
+    "name": "Default",
+    "clearance": 0.127,
+    "track_width": 0.14,
+    "via_diameter": 0.6,
+    "via_drill": 0.3
+   },
+   {
+    "name": "Power",
+    "clearance": 0.127,
+    "track_width": 0.3,
+    "via_diameter": 0.6,
+    "via_drill": 0.3,
+    "priority": 0
+   }
+  ],
+  "netclass_patterns": [
+   {
+    "netclass": "Power",
+    "pattern": "VBUS"
+   },
+   {
+    "netclass": "Power",
+    "pattern": "VBAT"
+   },
+   {
+    "netclass": "Power",
+    "pattern": "SYS"
+   },
+   {
+    "netclass": "Power",
+    "pattern": "VDD"
+   },
+   {
+    "netclass": "Power",
+    "pattern": "VSCREEN"
+   },
+   {
+    "netclass": "Power",
+    "pattern": "5V"
+   },
+   {
+    "netclass": "Power",
+    "pattern": "SW"
+   },
+   {
+    "netclass": "Power",
+    "pattern": "BSW"
+   },
+   {
+    "netclass": "Power",
+    "pattern": "PMID"
+   },
+   {
+    "netclass": "Power",
+    "pattern": "REGN"
+   },
+   {
+    "netclass": "Power",
+    "pattern": "BTST"
+   }
+  ],
+  "meta": {
+   "version": 4
+  }
+ }
+}
