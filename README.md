@@ -36,7 +36,7 @@ A small screen for your handlebar that shows the next turn while your phone stay
 |---|---|
 | <a href="media/clips/dial-light.mp4"><picture><source media="(prefers-color-scheme: dark)" srcset="media/clips/dial-anim-dark.webp"><img src="media/clips/dial-anim-light.webp" alt="The dial turns and the screen changes from arrow to map to trip"></picture></a> | <a href="media/clips/turn-light.mp4"><picture><source media="(prefers-color-scheme: dark)" srcset="media/clips/turn-anim-dark.webp"><img src="media/clips/turn-anim-light.webp" alt="The distance to a right turn counts down until the screen says Now"></picture></a> |
 
-Click a clip for the full video. Watch the one minute ad: [day](media/ad/nudge-ad2-light-720-sound.mp4) or [night](media/ad/nudge-ad2-dark-720-sound.mp4). Map data © OpenStreetMap contributors.
+Click a clip for the full video. Watch the one minute ad: [day](media/ad/nudge-ad2-light-1080-sound.mp4) or [night](media/ad/nudge-ad2-dark-1080-sound.mp4). Map data © OpenStreetMap contributors.
 
 <img src="docs/screens.png" alt="The screens of Nudge, drawn on a computer by the real device software">
 

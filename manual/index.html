@@ -79,7 +79,7 @@ nav{-webkit-mask:linear-gradient(90deg,#000 88%,#0003);mask:linear-gradient(90de
 <section id="signs"><h2>Road signs</h2><p>Small on the map, big about 1 km before. Only on roads we have checked, so no sign does not mean a safe road.</p><ul class="grid" id="g-signs"></ul></section>
 <section id="help"><h2>What does this mean?</h2><ul class="grid" id="g-help"></ul></section>
 <section id="settings"><h2>Settings in the app</h2><div class="rows" id="rows"></div></section>
-<footer><p>Nudge is still being built and tested. Road signs and your own eyes come first. Set the ride before you go, not while riding. When you park, take Nudge with you.</p><p>Directions: Google Maps. Some road signs: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p></footer>
+<footer><p>Nudge is still in development. Road signs and your own eyes come first. Set the ride before you go, not while riding. When you park, take Nudge with you.</p><p>Directions: Google Maps. Some road signs: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p></footer>
 <script>{
 const $=i=>document.getElementById(i),pic=(f,t)=>`<span class="shot"><img src="screens/${f}.png" width="240" height="400" loading="lazy" alt="Nudge shows: ${t}"></span>`
 const fill=(id,list)=>$(id).innerHTML=list.map(([f,t,p,later])=>`<li${later?' class="later"':''}>${pic(f,t)}<h3>${t}</h3><p>${p}</p></li>`).join('')
